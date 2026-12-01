@@ -233,6 +233,17 @@ async function loadPlan(d){
 }catch(e){}})();
 (async()=>{try{if(window.claude&&claude.use)assets=await claude.use('assets')}catch(e){assets=null}})();
 
+/* ---------- images: cloud (/_blob) or this device (IndexedDB) ---------- */
+let idbP=null;
+const idb=()=>idbP||(idbP=new Promise((res,rej)=>{try{const r=indexedDB.open('ethanImgs',1);r.onupgradeneeded=()=>r.result.createObjectStore('imgs');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
+const idbPut=async(id,blob)=>{const d=await idb();return new Promise((res,rej)=>{const t=d.transaction('imgs','readwrite');t.objectStore('imgs').put(blob,id);t.oncomplete=res;t.onerror=()=>rej(t.error)})};
+const idbGet=async id=>{const d=await idb();return new Promise((res,rej)=>{const q=d.transaction('imgs').objectStore('imgs').get(id);q.onsuccess=()=>res(q.result||null);q.onerror=()=>rej(q.error)})};
+const isLocal=id=>id.startsWith('L-');
+const URLS={};
+const imgTag=(id,alt,cls)=>isLocal(id)?`<img data-l="${id}" alt="${alt||''}"${cls?` class="${cls}"`:''} src="${URLS[id]||'data:image/gif;base64,R0lGODlhAQABAAAAACw='}">`:`<img src="/_blob/${id}" alt="${alt||''}"${cls?` class="${cls}"`:''}>`;
+function hydrate(root){root.querySelectorAll('img[data-l]').forEach(async im=>{const id=im.dataset.l;if(URLS[id]){im.src=URLS[id];return}
+ try{const b=await idbGet(id);if(b){URLS[id]=URL.createObjectURL(b);im.src=URLS[id]}else{im.alt='這張圖存在另一台裝置'}}catch(e){}})}
+
 /* ---------- fx ---------- */
 let ac;function tone(ok){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const t0=ac.currentTime;(ok?[660,880,1320]:[300,220]).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=t0+i*.1;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.28);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.3)})}catch(e){}}
 function burst(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const em=['⭐','🎉','✨','🚗','🌟','🏁'];for(let i=0;i<18;i++){const s=document.createElement('span');s.className='fx';s.textContent=em[i%em.length];s.style.left=(innerWidth/2)+'px';s.style.top=(innerHeight/2)+'px';const a=Math.random()*Math.PI*2,r=120+Math.random()*200;s.style.setProperty('--dx',Math.cos(a)*r+'px');s.style.setProperty('--dy',Math.sin(a)*r+'px');document.body.appendChild(s);setTimeout(()=>s.remove(),1400)}}
@@ -247,7 +258,8 @@ function render(){
  const list=items(),d=day(),N=list.length,n=list.filter(x=>d[x.id]).length;
  $('#plan').innerHTML=Object.keys(SUB).map(k=>{const g=list.filter(x=>x.sub===k);
   if(!g.length){if(k!=='zh'&&k!=='en')return'';return `<section class="panel" style="--c:${SUB[k].c}"><h2>${SUB[k].ic} ${SUB[k].n}任務</h2><div class="empty"><div class="big">🚧</div><p>還沒有任務喔！</p><small>等爸爸媽媽到最下面的「家長區」填上評量</small></div></section>`}
-  return `<section class="panel" style="--c:${SUB[k].c}"><h2>${SUB[k].ic} ${SUB[k].n}任務</h2><div class="tasks">${g.map(x=>`<button class="task${d[x.id]?' done':''}" data-id="${esc(x.id)}"><span class="ic">${x.imgs.length?`<img src="/_blob/${x.imgs[0]}" alt="">`:SUB[k].ic}</span><span class="tx"><b>${esc(x.name||SUB[k].n+'評量')}</b><small>${x.imgs.length?`📷 ${x.imgs.length} 張圖，點我看看`:'點我看看'}</small></span></button>`).join('')}</div></section>`}).join('');
+  return `<section class="panel" style="--c:${SUB[k].c}"><h2>${SUB[k].ic} ${SUB[k].n}任務</h2><div class="tasks">${g.map(x=>`<button class="task${d[x.id]?' done':''}" data-id="${esc(x.id)}"><span class="ic">${x.imgs.length?imgTag(x.imgs[0]):SUB[k].ic}</span><span class="tx"><b>${esc(x.name||SUB[k].n+'評量')}</b><small>${x.imgs.length?`📷 ${x.imgs.length} 張圖，點我看看`:'點我看看'}</small></span></button>`).join('')}</div></section>`}).join('');
+ hydrate($('#plan'));
  $('#car').style.setProperty('--p',N?n/N:0);$('#cnt').textContent=`${n} / ${N}`;
  $('#ticks').innerHTML=Array.from({length:Math.max(N,1)},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('');
  const stamped=S.stamps.includes(today),full=S.stamps.length>=30,go=$('#go');go.className='go';
@@ -272,7 +284,8 @@ $('#x').onclick=close;sheet.addEventListener('click',e=>{if(e.target===sheet)clo
 function openTask(id){
  const x=items().find(i=>i.id===id);if(!x)return;const s=SUB[x.sub],dn=!!day()[id];
  open(`${s.ic} ${s.n}任務`,s.c);
- mb.innerHTML=`<div class="word">${esc(x.name||s.n+'評量')}</div>${x.imgs.length?`<p class="hint">點圖片可以放大／縮小</p><div class="pics">${x.imgs.map(i=>`<img src="/_blob/${i}" alt="評量圖片">`).join('')}</div>`:''}<div class="row">${dn?'<button class="btn o" id="un">還沒做完</button>':'<button class="btn g" id="ok">我做完了 ✓</button>'}</div>`;
+ mb.innerHTML=`<div class="word">${esc(x.name||s.n+'評量')}</div>${x.imgs.length?`<p class="hint">點圖片可以放大／縮小</p><div class="pics">${x.imgs.map(i=>imgTag(i,'評量圖片')).join('')}</div>`:''}<div class="row">${dn?'<button class="btn o" id="un">還沒做完</button>':'<button class="btn g" id="ok">我做完了 ✓</button>'}</div>`;
+ hydrate(mb);
  mb.querySelectorAll('.pics img').forEach(im=>im.onclick=()=>im.classList.toggle('z'));
  if(dn)$('#un').onclick=()=>{delete day()[id];save();render();close()};
  else $('#ok').onclick=()=>{day()[id]=1;save();render();tone(1);burst();
@@ -326,10 +339,13 @@ function edShell(){
  el.addEventListener('input',e=>{const r=e.target.closest('.erow');if(!r)return;const it=ED.plan.items[+r.dataset.i];if(e.target.matches('.ertop input')){it.name=e.target.value.slice(0,80);schedule()}});
  el.addEventListener('change',async e=>{const r=e.target.closest('.erow');if(!r)return;const it=ED.plan.items[+r.dataset.i];
   if(e.target.matches('select')){it.sub=e.target.value;schedule(1)}
-  if(e.target.matches('input[type=file]')){const files=[...e.target.files];e.target.value='';if(!assets||!files.length)return;const d=ED.d;
-   for(const [k,f] of files.entries()){setStat(`上傳圖片中… ${k+1}/${files.length}`);
-    try{const b=await shrink(f);const res=await assets.upload(b,{type:b.type&&b.type!=='image/heic'?b.type:'image/jpeg'});if(ED.d!==d)return;if(okId(res.id)){it.imgs.push(res.id);edList()}}
-    catch(err){setStat(err&&err.code==='unsupported_type'?'這種圖片格式不支援，請改用 JPG 或 PNG':err&&err.code==='too_large'?'圖片太大了，請換一張':'圖片上傳失敗，請再試一次',1);return}}
+  if(e.target.matches('input[type=file]')){const files=[...e.target.files];e.target.value='';if(!files.length)return;const d=ED.d;
+   for(const [k,f] of files.entries()){setStat(`加入圖片中… ${k+1}/${files.length}`);
+    try{const b=await shrink(f);let id;
+     if(assets){const res=await assets.upload(b,{type:b.type&&b.type!=='image/heic'?b.type:'image/jpeg'});id=res.id}
+     else{if(!/^image\/(jpeg|png|gif|webp)$/.test(b.type)){setStat('這種圖片格式不支援，請改用 JPG 或 PNG',1);return}id='L-'+uid()+uid();await idbPut(id,b);URLS[id]=URL.createObjectURL(b)}
+     if(ED.d!==d)return;if(okId(id)){it.imgs.push(id);edList()}}
+    catch(err){setStat(err&&err.code==='unsupported_type'?'這種圖片格式不支援，請改用 JPG 或 PNG':err&&err.code==='too_large'?'圖片太大了，請換一張':assets?'圖片上傳失敗，請再試一次':'這個瀏覽器不能存圖片（可能是無痕模式），請換一般模式開啟',1);return}}
    schedule(1)}});
  el.addEventListener('click',e=>{const r=e.target.closest('.erow');if(!r)return;const i=+r.dataset.i;
   if(e.target.closest('.del')){ED.plan.items.splice(i,1);edList();schedule(1)}
@@ -337,8 +353,8 @@ function edShell(){
 }
 function edList(){
  $('#dd').value=ED.d;$('#dl').textContent=(ED.d===today?'今天・':'')+label(ED.d);
- const up=!!assets;
- $('#el').innerHTML=ED.plan.items.length?ED.plan.items.map((x,i)=>`<div class="erow" data-i="${i}"><div class="ertop"><select aria-label="科目">${Object.keys(SUB).map(k=>`<option value="${k}"${x.sub===k?' selected':''}>${SUB[k].ic} ${SUB[k].n}</option>`).join('')}</select><input value="${esc(x.name)}" placeholder="評量名稱" maxlength="80" aria-label="評量名稱"><button class="del" aria-label="刪除這項">🗑</button></div><div class="thumbs">${x.imgs.map((id,k)=>`<span class="th"><img src="/_blob/${id}" alt=""><button class="rm" data-k="${k}" aria-label="移除圖片">✕</button></span>`).join('')}<label class="addimg${up?'':' off'}">${up?'📷<br>加圖片':'需用家長<br>帳號開啟'}${up?'<input type="file" accept="image/*" multiple>':''}</label></div></div>`).join(''):`<p class="hint">這天還沒有任務，按「＋ 新增一項評量」開始排。</p>`;
+ $('#el').innerHTML=(assets?'':`<p class="small" style="text-align:center">目前沒有登入：任務和圖片只存在這台裝置上，請讓 Ethan 用同一台來看。</p>`)+ED.plan.items.length?ED.plan.items.map((x,i)=>`<div class="erow" data-i="${i}"><div class="ertop"><select aria-label="科目">${Object.keys(SUB).map(k=>`<option value="${k}"${x.sub===k?' selected':''}>${SUB[k].ic} ${SUB[k].n}</option>`).join('')}</select><input value="${esc(x.name)}" placeholder="評量名稱" maxlength="80" aria-label="評量名稱"><button class="del" aria-label="刪除這項">🗑</button></div><div class="thumbs">${x.imgs.map((id,k)=>`<span class="th">${imgTag(id)}<button class="rm" data-k="${k}" aria-label="移除圖片">✕</button></span>`).join('')}<label class="addimg">📷<br>加圖片<input type="file" accept="image/*" multiple></label></div></div>`).join(''):`<p class="hint">這天還沒有任務，按「＋ 新增一項評量」開始排。</p>`;
+ hydrate($('#el'));
 }
 async function goDate(d){flush();ED.d=d;setStat('');$('#el').innerHTML='<p class="hint">讀取中…</p>';$('#dd').value=d;$('#dl').textContent=label(d);ED.plan=await loadPlan(d);if(!ED.plan.items.length)ED.plan.items=[{id:uid(),sub:'zh',name:'',imgs:[]},{id:uid(),sub:'en',name:'',imgs:[]}];if(ED.d===d)edList()}
 $('#edit').onclick=()=>{open('✏️ 編輯每日任務','#e0a100');onClose=flush;edShell();goDate(today)};
