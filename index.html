@@ -170,9 +170,10 @@ h1 span:nth-child(odd){transform:rotate(-4deg)}h1 span:nth-child(even){transform
   <summary>🔒 家長區</summary>
   <div id="gate"><p class="small">請家長回答：<b id="qq"></b></p><div class="in"><input id="qa" inputmode="numeric" autocomplete="off" aria-label="答案"><button class="btn" id="qb">確認</button></div></div>
   <div id="pc" hidden>
-   <p class="small">在家長<b>登入的裝置</b>上修改後，所有打開這個連結的手機、平板都會看到一樣的任務和集點卡（不用登入）。</p>
+   <p class="small" id="ghs"></p>
    <div class="in"><button class="btn y" id="edit">✏️ 編輯每日任務</button><button class="btn g" id="stampBtn">⭐ 幫今天蓋章</button></div>
    <div class="in"><button class="btn o" id="p1">補一點 +1</button><button class="btn o" id="m1">扣一點 −1</button><button class="btn o" id="rt">這台的勾選重來</button><button class="btn r" id="nc">換一張新卡</button></div>
+   <div class="in"><button class="btn o" id="set">⚙️ GitHub 設定</button></div>
   </div>
  </details>
 </div>
@@ -182,10 +183,8 @@ h1 span:nth-child(odd){transform:rotate(-4deg)}h1 span:nth-child(even){transform
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script type="application/json" id="data">{"plans":{},"stamps":[],"t":0}</script>
 <script>
 {
-const SNAP='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
 const $=s=>document.querySelector(s);
 const p2=n=>String(n).padStart(2,'0');
 const fmt=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
@@ -195,54 +194,63 @@ const label=s=>{const[y,m,d]=s.split('-').map(Number);const dt=new Date(y,m-1,d)
 const today=fmt(new Date());
 $('#date').textContent=label(today);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const okId=i=>typeof i==='string'&&/^[A-Za-z0-9_-]{6,64}$/.test(i);
+const okImg=i=>typeof i==='string'&&/^images\/[A-Za-z0-9_-]{6,64}\.(jpg|png|webp|gif)$/.test(i);
 const isDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(s);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const uid=()=>Math.random().toString(36).slice(2,10);
 const SUB={zh:{n:'國語',ic:'📕',c:'var(--red)'},en:{n:'英文',ic:'📘',c:'var(--blue)'},ma:{n:'數學',ic:'📗',c:'var(--grn)'},ot:{n:'其他',ic:'📒',c:'#e0a100'}};
 const VE=['🚗','🚒','🚓','🚌','🚄','🚚','🚑','🏎️','🚜','🚙'];
-const norm=d=>({items:(d&&Array.isArray(d.items)?d.items:[]).filter(x=>x&&typeof x.id==='string').map(x=>({id:String(x.id).slice(0,20),sub:SUB[x.sub]?x.sub:'ot',name:String(x.name||'').slice(0,80),imgs:Array.isArray(x.imgs)?x.imgs.filter(okId).slice(0,12):[]}))});
-
-/* ---------- shared data: lives inside this page ---------- */
-let DATA={plans:{},stamps:[],t:0};
-try{const d=JSON.parse($('#data').textContent);if(d&&typeof d==='object'){
- if(d.plans&&typeof d.plans==='object')for(const k of Object.keys(d.plans))if(isDate(k))DATA.plans[k]=norm(d.plans[k]);
- if(Array.isArray(d.stamps))DATA.stamps=d.stamps.filter(s=>typeof s==='string').slice(0,30);DATA.t=+d.t||0}}catch(e){}
-const PLAN=DATA.plans[today]||{items:[]};
-
-/* ---------- this device: Ethan's ticks ---------- */
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-let DONE=lsGet('ethanDone')||{};
-const day=()=>DONE[today]||(DONE[today]={});
-function saveDone(){const ks=Object.keys(DONE).sort();while(ks.length>14)delete DONE[ks.shift()];lsSet('ethanDone',DONE)}
+const lsDel=k=>{try{localStorage.removeItem(k)}catch(e){}};
+const norm=d=>({items:(d&&Array.isArray(d.items)?d.items:[]).filter(x=>x&&typeof x.id==='string').map(x=>({id:String(x.id).slice(0,20),sub:SUB[x.sub]?x.sub:'ot',name:String(x.name||'').slice(0,80),imgs:Array.isArray(x.imgs)?x.imgs.filter(okImg).slice(0,12):[]}))});
+function normData(d){const o={plans:{},stamps:[],t:0};if(!d||typeof d!=='object')return o;
+ if(d.plans&&typeof d.plans==='object')for(const k of Object.keys(d.plans))if(isDate(k))o.plans[k]=norm(d.plans[k]);
+ if(Array.isArray(d.stamps))o.stamps=d.stamps.filter(s=>typeof s==='string').slice(0,30);o.t=+d.t||0;return o}
 
-/* ---------- capabilities ---------- */
-let art=null,assets=null;
-(async()=>{try{if(window.claude&&claude.use)art=await claude.use('artifact')}catch(e){}})();
-(async()=>{try{if(window.claude&&claude.use)assets=await claude.use('assets')}catch(e){}})();
-function toast(t,ms){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),ms||3200)}
-async function source(){
- for(const u of [location.pathname,'index.html','./']){try{const r=await fetch(u,{cache:'no-store',credentials:'same-origin'});if(r.ok){const t=await r.text();if(t.includes('id="data">')&&t.includes('ethanDone'))return t}}catch(e){}}
- return SNAP;
+/* ---------- GitHub config ---------- */
+const guess=(()=>{const h=location.hostname,m=/^([^.]+)\.github\.io$/i.exec(h);const seg=location.pathname.split('/').filter(Boolean)[0]||'';return{owner:m?m[1]:'',repo:m?(seg&&!seg.includes('.')?seg:m[1]+'.github.io'):''}})();
+let CFG=Object.assign({owner:guess.owner,repo:guess.repo,branch:'',token:''},lsGet('ethanGH')||{});
+const API=()=>`https://api.github.com/repos/${encodeURIComponent(CFG.owner)}/${encodeURIComponent(CFG.repo)}`;
+const hdr=()=>({Accept:'application/vnd.github+json',Authorization:'Bearer '+CFG.token,'X-GitHub-Api-Version':'2022-11-28'});
+const rawUrl=p=>CFG.owner&&CFG.repo&&CFG.branch?`https://raw.githubusercontent.com/${CFG.owner}/${CFG.repo}/${CFG.branch}/${p}`:'';
+const b64text=s=>{const b=new TextEncoder().encode(s);let r='';for(let i=0;i<b.length;i+=0x8000)r+=String.fromCharCode(...b.subarray(i,i+0x8000));return btoa(r)};
+const unb64=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+const blob64=b=>new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(String(f.result).split(',')[1]);f.onerror=rej;f.readAsDataURL(b)});
+async function ghBranch(){if(CFG.branch)return CFG.branch;const r=await fetch(API(),{headers:CFG.token?hdr():{}});if(!r.ok)throw new Error('repo '+r.status);const j=await r.json();CFG.branch=j.default_branch||'main';lsSet('ethanGH',CFG);return CFG.branch}
+async function ghGet(path){const br=await ghBranch();const r=await fetch(`${API()}/contents/${path}?ref=${encodeURIComponent(br)}&t=${Date.now()}`,{headers:hdr(),cache:'no-store'});if(r.status===404)return null;if(!r.ok)throw new Error('get '+r.status);return r.json()}
+async function ghPut(path,b64,msg,sha){const br=await ghBranch();const body={message:msg,content:b64,branch:br};if(sha)body.sha=sha;
+ const r=await fetch(`${API()}/contents/${path}`,{method:'PUT',headers:{...hdr(),'Content-Type':'application/json'},body:JSON.stringify(body)});
+ if(!r.ok){const e=new Error('put '+r.status);e.status=r.status;throw e}return r.json()}
+const canEdit=()=>!!(CFG.token&&CFG.owner&&CFG.repo);
+function ghStatus(){$('#ghs').innerHTML=canEdit()?`✅ 這台裝置可以修改（存到 GitHub：${esc(CFG.owner)}/${esc(CFG.repo)}）。存檔後約 1 分鐘，所有手機、平板都會更新。`:`⚠️ 這台裝置還不能修改。請先按下面的「⚙️ GitHub 設定」貼上金鑰（只要設定一次）。`}
+
+/* ---------- shared data (data.json in the repo) ---------- */
+let DATA=normData(lsGet('ethanCache'));
+async function load(){
+ try{const r=await fetch('data.json?t='+Date.now(),{cache:'no-store'});
+  let remote=r.ok?normData(await r.json()):(r.status===404?normData(null):null);if(!remote)return;
+  const pend=lsGet('ethanPending');if(pend&&pend.t>remote.t&&Date.now()-pend.t<600000)remote=normData(pend.data);else lsDel('ethanPending');
+  if(remote.t!==DATA.t||!lsGet('ethanCache')){DATA=remote;lsSet('ethanCache',DATA);if(!editing)render()}
+ }catch(e){}
 }
 async function commit(mut,msg){
- if(!art){toast('這台裝置沒有登入，只能看不能改。請用家長登入的裝置修改。',5000);return false}
- const next=clone(DATA);mut(next);next.t=Date.now();
- const old=addDays(today,-14);for(const k of Object.keys(next.plans)){const p=norm(next.plans[k]);p.items=p.items.filter(x=>x.name.trim()||x.imgs.length);if(k<old||!p.items.length)delete next.plans[k];else next.plans[k]=p}
- next.stamps=next.stamps.slice(0,30);
- const json=JSON.stringify(next).replace(/</g,'\\u003c');
- const src=await source();
- const html=src.replace(/(<script type="application\/json" id="data">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+json+b);
- if(html===src&&!src.includes(json)){toast('更新失敗，請再試一次',4000);return false}
- try{sessionStorage.setItem('ethanMsg',JSON.stringify({m:msg,at:Date.now()}))}catch(e){}
- toast('更新中…',20000);
- try{await art.publish(html);return true}
- catch(e){try{sessionStorage.removeItem('ethanMsg')}catch(_){}
-  const c=e&&e.code;toast(c==='not_granted'||c==='not_writer'?'這台裝置沒有登入，只能看不能改。請用家長登入的裝置修改。':c==='conflict'?'剛好有人同時在改，頁面已更新，請再做一次。':'更新失敗，請再試一次',5000);return false}
+ if(!canEdit()){toast('這台裝置還不能修改，請先到家長區做「GitHub 設定」',5000);return false}
+ toast('儲存中…',30000);
+ try{
+  const f=await ghGet('data.json');const base=f?normData(JSON.parse(unb64(f.content))):normData(null);
+  const next=clone(base);mut(next);next.t=Date.now();
+  const old=addDays(today,-14);for(const k of Object.keys(next.plans)){const p=norm(next.plans[k]);p.items=p.items.filter(x=>x.name.trim()||x.imgs.length);if(k<old||!p.items.length)delete next.plans[k];else next.plans[k]=p}
+  next.stamps=next.stamps.slice(0,30);
+  await ghPut('data.json',b64text(JSON.stringify(next,null,1)),`${msg}（${today}）`,f&&f.sha);
+  DATA=next;lsSet('ethanCache',DATA);lsSet('ethanPending',{t:next.t,data:next});render();
+  toast(msg+' ✓ 約 1 分鐘後其他裝置會更新',4500);return true;
+ }catch(e){const s=e&&e.status;
+  toast(s===401?'金鑰不對或過期了，請到「GitHub 設定」重新貼上':s===403||s===404?'金鑰沒有這個 repo 的寫入權限，請檢查設定':s===409||s===422?'剛好有人同時在改，請再按一次':'儲存失敗，請檢查網路後再試一次',6000);return false}
 }
 
 /* ---------- fx ---------- */
+function toast(t,ms){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),ms||3200)}
 let ac;function tone(ok){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const t0=ac.currentTime;(ok?[660,880,1320]:[300,220]).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=t0+i*.1;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.28);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.3)})}catch(e){}}
 function burst(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const em=['⭐','🎉','✨','🚗','🌟','🏁'];for(let i=0;i<18;i++){const s=document.createElement('span');s.className='fx';s.textContent=em[i%em.length];s.style.left=(innerWidth/2)+'px';s.style.top=(innerHeight/2)+'px';const a=Math.random()*Math.PI*2,r=120+Math.random()*200;s.style.setProperty('--dx',Math.cos(a)*r+'px');s.style.setProperty('--dy',Math.sin(a)*r+'px');document.body.appendChild(s);setTimeout(()=>s.remove(),1400)}}
 
@@ -250,9 +258,17 @@ const city=[];for(let i=0;i<30;i++){const w=30+((i*37)%40),h=50+((i*53)%90),x=i*
 for(let i=0;i<20;i++)city.push(`<circle cx="${i*64+20}" cy="166" r="${16+(i*7)%10}" fill="${i%2?'#59c36a':'#3fae55'}"/>`);
 $('#city').innerHTML=city.join('');
 
+/* ---------- images: Pages path first, raw GitHub as fallback while Pages rebuilds ---------- */
+const LOCAL={};
+const img=(p,alt)=>`<img src="${LOCAL[p]||p}" data-p="${p}" alt="${alt||''}">`;
+document.addEventListener('error',e=>{const im=e.target;if(im.tagName!=='IMG'||!im.dataset.p)return;
+ if(!im.dataset.f){im.dataset.f=1;const u=rawUrl(im.dataset.p);if(u){im.src=u;return}}im.style.visibility='hidden'},true);
+
 /* ---------- kid view ---------- */
-const items=()=>PLAN.items.filter(x=>x.name.trim()||x.imgs.length);
-const img=(id,alt,cls)=>`<img src="/_blob/${id}" alt="${alt||''}"${cls?` class="${cls}"`:''} onerror="this.style.visibility='hidden'">`;
+let DONE=lsGet('ethanDone')||{};
+const day=()=>DONE[today]||(DONE[today]={});
+function saveDone(){const ks=Object.keys(DONE).sort();while(ks.length>14)delete DONE[ks.shift()];lsSet('ethanDone',DONE)}
+const items=()=>(DATA.plans[today]||{items:[]}).items.filter(x=>x.name.trim()||x.imgs.length);
 function render(){
  const list=items(),d=day(),N=list.length,n=list.filter(x=>d[x.id]).length;
  $('#plan').innerHTML=Object.keys(SUB).map(k=>{const g=list.filter(x=>x.sub===k);
@@ -272,12 +288,13 @@ function render(){
   return `<div class="slot${can&&k===DATA.stamps.length?' next':''}"><span class="n">${k+1}</span><span class="st">★</span></div>`}).join('');
  $('#have').textContent=full?'太厲害了！去跟爸爸媽媽換禮物吧！':`已經有 ${DATA.stamps.length} 點，還差 ${30-DATA.stamps.length} 點`;
  $('#stampBtn').disabled=stamped||full;$('#stampBtn').textContent=stamped?'✅ 今天已蓋章':'⭐ 幫今天蓋章';
+ ghStatus();
 }
 
 const sheet=$('#sheet'),mb=$('#mb');
-let beforeClose=null;
+let beforeClose=null,editing=false;
 function open(title,c){$('#mt').textContent=title;$('#box').style.setProperty('--c',c);sheet.classList.add('open');document.body.style.overflow='hidden';mb.innerHTML='';$('#box').scrollTop=0}
-function close(){if(beforeClose&&beforeClose()===false)return;beforeClose=null;sheet.classList.remove('open');document.body.style.overflow='';mb.innerHTML=''}
+function close(){if(beforeClose&&beforeClose()===false)return;beforeClose=null;editing=false;sheet.classList.remove('open');document.body.style.overflow='';mb.innerHTML='';render()}
 $('#x').onclick=close;sheet.addEventListener('click',e=>{if(e.target===sheet)close()});addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet.classList.contains('open'))close()});
 
 function openTask(id){
@@ -285,27 +302,48 @@ function openTask(id){
  open(`${s.ic} ${s.n}任務`,s.c);
  mb.innerHTML=`<div class="word">${esc(x.name||s.n+'評量')}</div>${x.imgs.length?`<p class="hint">點圖片可以放大／縮小</p><div class="pics">${x.imgs.map(i=>img(i,'評量圖片')).join('')}</div>`:''}<div class="row">${dn?'<button class="btn o" id="un">還沒做完</button>':'<button class="btn g" id="ok">我做完了 ✓</button>'}</div>`;
  mb.querySelectorAll('.pics img').forEach(im=>im.onclick=()=>im.classList.toggle('z'));
- if(dn)$('#un').onclick=()=>{delete day()[id];saveDone();render();close()};
+ if(dn)$('#un').onclick=()=>{delete day()[id];saveDone();close()};
  else $('#ok').onclick=()=>{day()[id]=1;saveDone();render();tone(1);burst();
   const all=items().every(i=>day()[i.id]);
   mb.innerHTML=`<div class="done"><div class="big">${all?'🏆':'🎉'}</div><h4>${all?'今天的任務全部完成！':'完成一項！好棒！'}</h4><p>${all?'拿給爸爸媽媽檢查，就可以蓋章囉！':'小車又往終點前進了 🚗💨'}</p><button class="btn y" id="back">${all?'好的 ⭐':'回到任務'}</button></div>`;
   $('#back').onclick=close};
 }
 $('#plan').addEventListener('click',e=>{const b=e.target.closest('.task');if(b)openTask(b.dataset.id)});
-$('#go').onclick=()=>{const list=items();if(!list.length)return;const nd=document.querySelector('.task:not(.done)');if(nd)nd.scrollIntoView({behavior:'smooth',block:'center'})};
+$('#go').onclick=()=>{const nd=document.querySelector('.task:not(.done)');if(nd)nd.scrollIntoView({behavior:'smooth',block:'center'})};
 
 /* ---------- parent ---------- */
 let qa=0;const newQ=()=>{const a=6+Math.floor(Math.random()*4),b=6+Math.floor(Math.random()*4);qa=a*b;$('#qq').textContent=`${a} × ${b} = ?`};newQ();
-const unlock=()=>{$('#gate').hidden=true;$('#pc').hidden=false};
-$('#qb').onclick=()=>{if(+$('#qa').value===qa)unlock();else{$('#qa').value='';newQ()}};
+$('#qb').onclick=()=>{if(+$('#qa').value===qa){$('#gate').hidden=true;$('#pc').hidden=false}else{$('#qa').value='';newQ()}};
 $('#qa').addEventListener('keydown',e=>{if(e.key==='Enter')$('#qb').click()});
 $('#parent').addEventListener('toggle',()=>{if(!$('#parent').open){$('#gate').hidden=false;$('#pc').hidden=true;$('#qa').value='';newQ()}});
 function twice(btn,fn){let armed=false,tm,orig=btn.textContent;btn.onclick=()=>{if(!armed){armed=true;btn.textContent='再按一次確認';tm=setTimeout(()=>{armed=false;btn.textContent=orig},3000);return}clearTimeout(tm);armed=false;btn.textContent=orig;fn()}}
-$('#stampBtn').onclick=()=>{if(DATA.stamps.includes(today)||DATA.stamps.length>=30)return;commit(n=>{n.stamps.push(today)},'stamp')};
-$('#p1').onclick=()=>{if(DATA.stamps.length<30)commit(n=>{n.stamps.push('x'+Date.now())},'已補一點 ✓')};
-twice($('#m1'),()=>{if(DATA.stamps.length)commit(n=>{n.stamps.pop()},'已扣一點')});
+$('#stampBtn').onclick=async()=>{if(DATA.stamps.includes(today)||DATA.stamps.length>=30)return;
+ if(await commit(n=>{if(!n.stamps.includes(today)&&n.stamps.length<30)n.stamps.push(today)},'蓋章')){tone(1);burst();const el=document.querySelector(`.slot[data-k="${DATA.stamps.length-1}"]`);if(el){el.classList.add('pop');el.scrollIntoView({behavior:'smooth',block:'center'})}}};
+$('#p1').onclick=()=>{if(DATA.stamps.length<30)commit(n=>{if(n.stamps.length<30)n.stamps.push('x'+Date.now())},'補一點')};
+twice($('#m1'),()=>{if(DATA.stamps.length)commit(n=>{n.stamps.pop()},'扣一點')});
 twice($('#rt'),()=>{delete DONE[today];saveDone();render();toast('這台的勾選已清除')});
-twice($('#nc'),()=>commit(n=>{n.stamps=[]},'已換一張新卡 ✓'));
+twice($('#nc'),()=>commit(n=>{n.stamps=[]},'換新卡'));
+
+/* ---------- GitHub settings ---------- */
+$('#set').onclick=()=>{open('⚙️ GitHub 設定','#59626f');
+ mb.innerHTML=`<p class="small">只有要修改內容的家長手機需要設定，Ethan 和其他家人不用。金鑰只存在這台裝置上。</p>
+ <div class="erow"><div class="ertop"><input id="go1" placeholder="帳號 (owner)" value="${esc(CFG.owner)}" aria-label="GitHub 帳號"></div><div class="ertop" style="margin-top:8px"><input id="go2" placeholder="Repo 名稱" value="${esc(CFG.repo)}" aria-label="Repo 名稱"></div><div class="ertop" style="margin-top:8px"><input id="go3" type="password" placeholder="貼上金鑰 github_pat_…" value="${esc(CFG.token)}" autocomplete="off" aria-label="金鑰"></div></div>
+ <div class="row"><button class="btn g" id="gsv">測試並儲存</button>${CFG.token?'<button class="btn o" id="gcl">清除這台的金鑰</button>':''}</div><p class="estat" id="es"></p>
+ <details class="parent"><summary>📖 怎麼拿到金鑰？（約 2 分鐘）</summary><ol class="small" style="padding-left:1.3em;line-height:1.8">
+ <li>用電腦或手機瀏覽器登入 GitHub，打開 <b>github.com/settings/personal-access-tokens/new</b></li>
+ <li>Token name 隨便取，例如「Ethan 任務卡」；Expiration 選最長（例如 1 年），或選 No expiration</li>
+ <li>Repository access 選 <b>Only select repositories</b>，勾選 <b>${esc(CFG.repo||'這個 repo')}</b></li>
+ <li>Permissions → Repository permissions → <b>Contents</b> 改成 <b>Read and write</b></li>
+ <li>按最下面 Generate token，複製 github_pat_ 開頭的那串，貼到上面的金鑰欄位</li></ol></details>`;
+ $('#gsv').onclick=async()=>{const o=$('#go1').value.trim(),r=$('#go2').value.trim(),t=$('#go3').value.trim();
+  if(!o||!r||!t){setStat('三個欄位都要填喔',1);return}
+  setStat('測試中…');const prev=CFG;CFG={owner:o,repo:r,branch:'',token:t};
+  try{const res=await fetch(API(),{headers:hdr()});if(!res.ok)throw res.status;const j=await res.json();
+   if(!(j.permissions&&j.permissions.push)){CFG=prev;setStat('金鑰沒有寫入權限：請把 Contents 設成 Read and write',1);return}
+   CFG.branch=j.default_branch||'main';lsSet('ethanGH',CFG);setStat('設定成功 ✓ 這台裝置現在可以修改了');ghStatus()}
+  catch(e){CFG=prev;setStat(e===401?'金鑰不對，請重新複製貼上':e===404?'找不到這個 repo，或金鑰沒有勾選它':'連不上 GitHub，請檢查網路',1)}};
+ if($('#gcl'))$('#gcl').onclick=()=>{CFG.token='';lsSet('ethanGH',CFG);setStat('已清除，這台裝置不能再修改');ghStatus()};
+};
 
 /* ---------- editor ---------- */
 let DRAFT={},dirty=false,cur=today;
@@ -315,27 +353,30 @@ function setStat(t,err){const e=$('#es');if(e){e.textContent=t;e.className='esta
 const touch=()=>{dirty=true;setStat('有修改還沒儲存',1)};
 async function shrink(file){
  try{const url=URL.createObjectURL(file);const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
-  const sc=Math.min(1,1800/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*sc);c.height=Math.round(im.naturalHeight*sc);
+  const sc=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*sc);c.height=Math.round(im.naturalHeight*sc);
   const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);
-  return await new Promise(r=>c.toBlob(b=>r(b||file),'image/jpeg',.85))}catch(e){return file}
+  return await new Promise((r,j)=>c.toBlob(b=>b?r(b):j(),'image/jpeg',.82))}catch(e){return null}
 }
 function edShell(){
- mb.innerHTML=`<div class="dbar"><button class="btn o" id="dp" aria-label="前一天">◀</button><input type="date" id="dd" aria-label="選日期"><button class="btn o" id="dn" aria-label="後一天">▶</button></div><p class="dlab" id="dl"></p><div id="el"></div><div class="row"><button class="btn o" id="add">＋ 新增一項評量</button><button class="btn o" id="cp">複製前一天</button></div><div class="row"><button class="btn g" id="sv">💾 儲存並更新給大家看</button></div><p class="estat" id="es"></p><p class="small">可以切換日期，先把明天以後的任務一起排好，再按一次儲存。按下儲存後，所有打開這個連結的手機、平板都會更新。</p>`;
+ mb.innerHTML=`<div class="dbar"><button class="btn o" id="dp" aria-label="前一天">◀</button><input type="date" id="dd" aria-label="選日期"><button class="btn o" id="dn" aria-label="後一天">▶</button></div><p class="dlab" id="dl"></p><div id="el"></div><div class="row"><button class="btn o" id="add">＋ 新增一項評量</button><button class="btn o" id="cp">複製前一天</button></div><div class="row"><button class="btn g" id="sv">💾 儲存並更新給大家看</button></div><p class="estat" id="es"></p><p class="small">可以切換日期，把明天以後的任務一起排好，再按一次儲存。</p>`;
  $('#dp').onclick=()=>goDate(addDays(cur,-1));$('#dn').onclick=()=>goDate(addDays(cur,1));
  $('#dd').onchange=e=>{if(isDate(e.target.value))goDate(e.target.value)};
  $('#add').onclick=()=>{P().items.push({id:uid(),sub:'zh',name:'',imgs:[]});edList();touch();const ins=mb.querySelectorAll('.ertop input');ins[ins.length-1]?.focus()};
  $('#cp').onclick=()=>{const prev=DRAFT[addDays(cur,-1)];const src=prev?prev.items.filter(x=>x.name.trim()||x.imgs.length):[];if(!src.length){setStat('前一天沒有任務可以複製',1);return}
   const p=P();p.items=p.items.filter(x=>x.name.trim()||x.imgs.length);src.forEach(x=>p.items.push({...clone(x),id:uid()}));edList();touch()};
- $('#sv').onclick=async()=>{$('#sv').disabled=true;const d=clone(DRAFT);const ok=await commit(n=>{n.plans=d},'已儲存，大家都看得到了 ✓');if(!ok)$('#sv').disabled=false;else dirty=false};
+ $('#sv').onclick=async()=>{$('#sv').disabled=true;const d=clone(DRAFT);
+  const ok=await commit(n=>{for(const k of Object.keys(d))n.plans[k]=d[k]},'更新任務');$('#sv').disabled=false;if(ok){dirty=false;setStat('已儲存 ✓ 約 1 分鐘後其他裝置會更新')}};
  const el=$('#el');
  el.addEventListener('input',e=>{const r=e.target.closest('.erow');if(!r)return;if(e.target.matches('.ertop input')){P().items[+r.dataset.i].name=e.target.value.slice(0,80);touch()}});
  el.addEventListener('change',async e=>{const r=e.target.closest('.erow');if(!r)return;const it=P().items[+r.dataset.i];
   if(e.target.matches('select')){it.sub=e.target.value;touch()}
   if(e.target.matches('input[type=file]')){const files=[...e.target.files];e.target.value='';if(!files.length)return;
-   if(!assets){setStat('這台裝置沒有登入，不能加圖片。請用家長登入的裝置。',1);return}
+   if(!canEdit()){setStat('這台裝置還不能修改，請先做「GitHub 設定」',1);return}
    for(const [k,f] of files.entries()){setStat(`上傳圖片中… ${k+1}/${files.length}`);
-    try{const b=await shrink(f);const res=await assets.upload(b,{type:b.type&&b.type!=='image/heic'?b.type:'image/jpeg'});if(okId(res.id)){it.imgs.push(res.id);edList()}}
-    catch(err){setStat(err&&err.code==='unsupported_type'?'這種圖片格式不支援，請改用 JPG 或 PNG':err&&err.code==='too_large'?'圖片太大了，請換一張':'圖片上傳失敗，請再試一次',1);return}}
+    const b=await shrink(f);if(!b){setStat('這張圖片打不開，請改用 JPG 或 PNG',1);return}
+    const p=`images/${today.replace(/-/g,'')}-${uid()}.jpg`;
+    try{await ghPut(p,await blob64(b),`上傳評量圖片`);LOCAL[p]=URL.createObjectURL(b);it.imgs.push(p);edList()}
+    catch(err){setStat(err&&err.status===401?'金鑰不對或過期了，請到「GitHub 設定」重新貼上':'圖片上傳失敗，請再試一次',1);return}}
    touch()}});
  el.addEventListener('click',e=>{const r=e.target.closest('.erow');if(!r)return;const i=+r.dataset.i;
   if(e.target.closest('.del')){P().items.splice(i,1);edList();touch()}
@@ -343,20 +384,19 @@ function edShell(){
 }
 function edList(){
  $('#dd').value=cur;$('#dl').textContent=(cur===today?'今天・':'')+label(cur);
- const items=P().items;
- $('#el').innerHTML=(art?'':`<p class="small" style="text-align:center;color:var(--red)">⚠️ 這台裝置沒有登入，改了也存不了。請用家長登入的裝置編輯。</p>`)+(items.length?items.map((x,i)=>`<div class="erow" data-i="${i}"><div class="ertop"><select aria-label="科目">${Object.keys(SUB).map(k=>`<option value="${k}"${x.sub===k?' selected':''}>${SUB[k].ic} ${SUB[k].n}</option>`).join('')}</select><input value="${esc(x.name)}" placeholder="評量名稱，例如：國語習作 第5課" maxlength="80" aria-label="評量名稱"><button class="del" aria-label="刪除這項">🗑</button></div><div class="thumbs">${x.imgs.map((id,k)=>`<span class="th">${img(id)}<button class="rm" data-k="${k}" aria-label="移除圖片">✕</button></span>`).join('')}<label class="addimg">📷<br>加圖片<input type="file" accept="image/*" multiple></label></div></div>`).join(''):`<p class="hint">這天還沒有任務，按「＋ 新增一項評量」開始排。</p>`);
+ const its=P().items;
+ $('#el').innerHTML=(canEdit()?'':`<p class="small" style="text-align:center;color:var(--red)">⚠️ 這台裝置還沒做「GitHub 設定」，改了也存不了。</p>`)+(its.length?its.map((x,i)=>`<div class="erow" data-i="${i}"><div class="ertop"><select aria-label="科目">${Object.keys(SUB).map(k=>`<option value="${k}"${x.sub===k?' selected':''}>${SUB[k].ic} ${SUB[k].n}</option>`).join('')}</select><input value="${esc(x.name)}" placeholder="評量名稱，例如：國語習作 第5課" maxlength="80" aria-label="評量名稱"><button class="del" aria-label="刪除這項">🗑</button></div><div class="thumbs">${x.imgs.map((id,k)=>`<span class="th">${img(id)}<button class="rm" data-k="${k}" aria-label="移除圖片">✕</button></span>`).join('')}<label class="addimg">📷<br>加圖片<input type="file" accept="image/*" multiple></label></div></div>`).join(''):`<p class="hint">這天還沒有任務，按「＋ 新增一項評量」開始排。</p>`);
 }
 function goDate(d){cur=d;edList()}
 let closeArmed=0;
-$('#edit').onclick=()=>{DRAFT=clone(DATA.plans);dirty=false;cur=today;open('✏️ 編輯每日任務','#e0a100');edShell();edList();
+$('#edit').onclick=async()=>{editing=true;open('✏️ 編輯每日任務','#e0a100');mb.innerHTML='<p class="hint">讀取最新任務中…</p>';
+ if(canEdit()){try{const f=await ghGet('data.json');if(f){DATA=normData(JSON.parse(unb64(f.content)));lsSet('ethanCache',DATA)}}catch(e){}}
+ if(!editing)return;DRAFT=clone(DATA.plans);dirty=false;cur=today;edShell();edList();
  beforeClose=()=>{if(dirty&&Date.now()-closeArmed>4000){closeArmed=Date.now();setStat('還沒儲存喔！再按一次 ✕ 會放棄修改',1);return false}return true}};
 
-render();
-/* after a parent's update the page reloads: show what happened */
-try{const m=JSON.parse(sessionStorage.getItem('ethanMsg')||'null');sessionStorage.removeItem('ethanMsg');
- if(m&&Date.now()-m.at<120000){$('#parent').open=true;unlock();
-  if(m.m==='stamp'){toast('已蓋章 ⭐ 大家都看得到了',4000);tone(1);burst();const el=document.querySelector(`.slot[data-k="${DATA.stamps.length-1}"]`);if(el){el.classList.add('pop');el.scrollIntoView({behavior:'smooth',block:'center'})}}
-  else toast(String(m.m||'已更新 ✓'),4000)}}catch(e){}
+render();load();
+setInterval(()=>{if(document.visibilityState==='visible'&&!editing)load()},120000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!editing)load()});
 }
 </script>
 </body>
