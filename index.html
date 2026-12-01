@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ethan 每日任務卡</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cheerful toy-car stamp card for a first grader; parents set the work
+   IDEA: a road-trip stamp card: every finished worksheet drives the car toward the finish flag
+   PICTURE: sky, city skyline and a grey road with a car that moves as tasks are done
+   COLOUR and TYPE: sky blue, toy red, cobalt, sunny yellow, grass green; Noto Sans TC 900 bubbly titles, Fredoka numbers
+   LAYOUT: title + road → one panel per subject → stamp button → 30-stamp card → locked parent corner + editor sheet */
+:root{color-scheme:light;--ink:#1b2a4a;--red:#e8392f;--blue:#1f5fd6;--yel:#ffcf2e;--grn:#2fa84a;--paper:#fffdf6;--sub:#55627d}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);font:17px/1.5 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip;min-height:100vh;
+ background:linear-gradient(#6fc2ff 0,#bfe7ff 300px,#e6f6ff 520px,#eef9e6 100%);padding-bottom:env(safe-area-inset-bottom)}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,label:focus-within{outline:4px solid var(--yel);outline-offset:2px}
+.wrap{max-width:960px;margin:0 auto;padding:0 max(4vw,14px) 48px}
+.num{font-family:Fredoka,"Noto Sans TC",sans-serif}
+
+.hero{position:relative;padding:calc(14px + env(safe-area-inset-top)) 0 0}
+#city{position:absolute;left:50%;transform:translateX(-50%);width:100vw;height:170px;top:40px;z-index:0;pointer-events:none}
+.top{position:relative;z-index:1;text-align:center}
+h1{margin:0;font-weight:900;font-size:clamp(46px,12.5vw,84px);line-height:1.05;letter-spacing:.04em;
+ filter:drop-shadow(2px 0 0 #0f2a66) drop-shadow(-2px 0 0 #0f2a66) drop-shadow(0 2px 0 #0f2a66) drop-shadow(0 -2px 0 #0f2a66) drop-shadow(0 5px 0 #0f2a66)}
+h1 span{color:var(--c);-webkit-text-stroke:.17em #fff;paint-order:stroke fill;display:inline-block}
+h1 span:nth-child(odd){transform:rotate(-4deg)}h1 span:nth-child(even){transform:rotate(3deg) translateY(4px)}
+.side{position:absolute;top:18px;font-size:clamp(38px,9vw,64px);filter:drop-shadow(0 4px 0 rgba(0,0,0,.15))}
+.side.l{left:0}.side.r{right:0;transform:scaleX(-1)}
+.ribbon{display:inline-flex;align-items:center;gap:8px;margin-top:12px;background:linear-gradient(#ffe680,#ffc928);border:4px solid #fff;border-radius:999px;padding:6px 22px;font-weight:900;font-size:clamp(18px,4.6vw,24px);box-shadow:0 4px 0 #d99a00}
+.date{margin:8px 0 0;font-weight:700;color:#0f2a66}
+.roadbox{position:relative;z-index:1;margin-top:16px}
+.rtxt{display:flex;justify-content:space-between;font-weight:900;color:#0f2a66;font-size:18px;padding:0 4px 4px}
+.road{position:relative;height:84px;background:#59626f;border:5px solid #fff;border-radius:20px;box-shadow:0 6px 0 rgba(15,42,102,.18);overflow:hidden}
+.road::before{content:"";position:absolute;left:12px;right:12px;top:50%;height:6px;margin-top:-3px;background:repeating-linear-gradient(90deg,#fff 0 26px,transparent 26px 48px);opacity:.85}
+.road::after{content:"";position:absolute;right:0;top:0;bottom:0;width:30px;background:repeating-conic-gradient(#111 0 25%,#fff 0 50%) 0 0/15px 15px}
+#car{position:absolute;top:10px;left:calc(6px + (100% - 104px) * var(--p,0));font-size:54px;line-height:1;transition:left 1s cubic-bezier(.3,1.4,.5,1);transform:scaleX(-1)}
+.ticks{position:absolute;inset:auto 40px 6px 30px;display:flex;justify-content:space-between}
+.ticks i{width:12px;height:12px;border-radius:50%;background:#7d8794;border:2px solid #fff}.ticks i.on{background:var(--yel)}
+
+.panel{position:relative;background:var(--paper);border:6px solid var(--c);border-radius:28px;padding:50px 14px 16px;margin-top:46px;box-shadow:0 8px 0 rgba(15,42,102,.12)}
+.panel>h2{position:absolute;top:-28px;left:50%;transform:translateX(-50%);margin:0;background:var(--c);color:#fff;padding:4px 28px;border-radius:999px;font-size:clamp(24px,6vw,30px);font-weight:900;white-space:nowrap;border:4px solid #fff;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.tasks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px}
+.task{position:relative;border:3px dashed #f3c64a;background:#fff;border-radius:22px;padding:12px 14px;min-height:96px;display:flex;align-items:center;gap:14px;text-align:left;transition:transform .15s}
+.task:active{transform:scale(.97)}
+.task .ic{font-size:44px;line-height:1;flex:none;width:64px;height:64px;display:grid;place-items:center}
+.task .ic img{width:64px;height:64px;object-fit:cover;border-radius:12px;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.task .tx{display:flex;flex-direction:column}
+.task b{font-size:20px;font-weight:900;line-height:1.3;overflow-wrap:anywhere}
+.task small{font-size:15px;color:var(--sub)}
+.task.done{border:3px solid var(--grn);background:#ecfae8}
+.task.done::after{content:"✓ 完成";position:absolute;top:-12px;right:10px;background:var(--grn);color:#fff;border-radius:999px;padding:0 10px;font-size:14px;font-weight:900}
+.empty{text-align:center;padding:6px 6px 4px}
+.empty .big{font-size:72px}
+.empty p{font-weight:900;font-size:20px;margin:6px 0}
+.empty small{color:var(--sub);font-weight:700;font-size:16px}
+
+.go{display:block;margin:30px auto 0;min-height:68px;padding:0 34px;border-radius:999px;border:5px solid #fff;font-weight:900;font-size:clamp(20px,5.4vw,26px);background:#c8d2e2;color:#58657e;box-shadow:0 6px 0 rgba(0,0,0,.12)}
+.go.ready{background:linear-gradient(#ffe36b,#ffbf1f);color:var(--ink);box-shadow:0 6px 0 #d99a00;animation:bob 1.2s ease-in-out infinite}
+.go.did{background:var(--grn);color:#fff;box-shadow:0 6px 0 #1e7a33}
+.slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(6px,2.2vw,16px)}
+.slot{position:relative;aspect-ratio:1;border-radius:50%;border:clamp(3px,.8vw,5px) solid #4b8ef0;background:#fff;display:grid;place-items:center;box-shadow:inset 0 -4px 0 #e3eefc}
+.slot .n{position:absolute;top:9%;left:14%;font:700 clamp(12px,3.2vw,19px)/1 Fredoka,sans-serif;color:#173a8a}
+.slot .st{font-size:clamp(22px,6.6vw,44px);color:#d5e4fb;line-height:1}
+.slot.on{border-color:var(--red);background:radial-gradient(#fff 50%,#ffe4df);box-shadow:inset 0 -4px 0 #ffd2cb}
+.slot.on .st{transform:rotate(-12deg);filter:drop-shadow(0 2px 0 rgba(0,0,0,.15))}
+.slot .d{position:absolute;bottom:6%;left:0;right:0;text-align:center;font:700 clamp(10px,2.4vw,13px)/1 Fredoka,sans-serif;color:var(--red)}
+.slot.next{border-style:dashed;border-color:var(--yel);animation:pulse 1s ease-in-out infinite}
+.slot.pop .st{animation:stamp .5s cubic-bezier(.2,1.6,.4,1)}
+.prize{display:flex;align-items:center;gap:14px;margin-top:18px;background:#fff6cf;border:3px dashed #f0b400;border-radius:22px;padding:12px 16px}
+.prize .tr{font-size:56px}
+.prize p{margin:0;font-weight:900;font-size:clamp(19px,5vw,24px);line-height:1.35}
+.prize p b{color:var(--red);font:700 1.5em/1 Fredoka,sans-serif}
+.prize small{display:block;font-size:15px;color:var(--sub);font-weight:700}
+
+.parent{margin-top:28px;background:rgba(255,255,255,.75);border-radius:18px;padding:4px 14px}
+.parent summary{min-height:48px;display:flex;align-items:center;font-weight:700;color:var(--sub);cursor:pointer}
+.in{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:6px 0 14px}
+.parent input{width:110px;min-height:48px;font-size:18px;border-radius:12px;border:2px solid #b9c6dc;padding:0 12px}
+.small{font-size:14px;color:var(--sub);margin:0 0 12px}
+
+.btn{min-height:52px;padding:0 20px;border-radius:999px;border:0;font-weight:900;font-size:18px;background:var(--blue);color:#fff;box-shadow:0 4px 0 #0f3d99}
+.btn.g{background:var(--grn);box-shadow:0 4px 0 #1e7a33}
+.btn.y{background:var(--yel);color:var(--ink);box-shadow:0 4px 0 #d99a00}
+.btn.r{background:var(--red);box-shadow:0 4px 0 #a8221a}
+.btn.o{background:#fff;color:var(--blue);border:3px solid var(--blue);box-shadow:none}
+.btn:active{transform:translateY(2px)}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:16px 0 4px}
+
+.sheet{position:fixed;inset:0;background:rgba(10,30,70,.5);display:none;align-items:flex-end;justify-content:center;z-index:50}
+.sheet.open{display:flex}
+.box{background:var(--paper);width:min(760px,100%);max-height:96vh;overflow:auto;border-radius:28px 28px 0 0;border-top:8px solid var(--c,var(--blue));padding:14px 18px calc(26px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.sheet{align-items:center}.box{border-radius:28px;border:8px solid var(--c,var(--blue))}}
+.bh{display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:-14px;background:var(--paper);padding:6px 0;z-index:2}
+.bh h3{margin:0;font-size:22px;font-weight:900}
+.x{width:52px;height:52px;border-radius:50%;border:0;background:#eef2f8;font-size:24px;font-weight:900;flex:none}
+.hint{text-align:center;font-weight:700;color:var(--sub);margin:8px 0;font-size:17px}
+.word{font-size:clamp(28px,7.5vw,40px);font-weight:900;text-align:center;line-height:1.25;margin:8px 0;overflow-wrap:anywhere}
+.pics{overflow:auto;-webkit-overflow-scrolling:touch}
+.pics img{display:block;width:100%;border-radius:14px;border:3px solid #dde5f2;margin-top:10px;background:#fff;cursor:zoom-in}
+.pics img.z{width:220%;max-width:none;cursor:zoom-out}
+.done{text-align:center;padding:10px 0}
+.done .big{font-size:96px;line-height:1.1}
+.done h4{font-size:30px;margin:6px 0;font-weight:900}
+.done p{font-size:19px;font-weight:700;color:var(--sub);margin:0 0 18px}
+
+/* editor */
+.dbar{display:flex;gap:8px;align-items:center;justify-content:center;margin:6px 0 4px}
+.dbar input{min-height:50px;font-size:17px;border-radius:12px;border:2px solid #b9c6dc;padding:0 10px;background:#fff}
+.dlab{text-align:center;font-weight:900;color:var(--blue);margin:2px 0 6px}
+.erow{background:#fff;border:3px solid #e3e9f3;border-radius:18px;padding:10px;margin-top:10px}
+.ertop{display:flex;gap:8px;align-items:center}
+.ertop select,.ertop input{min-height:50px;font-size:16px;border-radius:12px;border:2px solid #b9c6dc;padding:0 10px;background:#fff;font-family:inherit}
+.ertop select{flex:none;width:96px}
+.ertop input{flex:1}
+.del{width:50px;height:50px;border-radius:12px;border:0;background:#ffeceb;font-size:22px;flex:none}
+.thumbs{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}
+.th{position:relative;width:80px;height:80px}
+.th img{width:100%;height:100%;object-fit:cover;border-radius:10px;border:2px solid #dde5f2}
+.th button{position:absolute;top:-10px;right:-10px;width:32px;height:32px;border-radius:50%;border:3px solid #fff;background:var(--red);color:#fff;font-weight:900;font-size:14px;padding:0}
+.addimg{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:80px;height:80px;border:3px dashed #9cbcf2;border-radius:10px;font-size:13px;font-weight:700;color:var(--blue);text-align:center;cursor:pointer;line-height:1.3}
+.addimg input{position:absolute;opacity:0;width:1px;height:1px}
+.addimg.off{color:#9aa6ba;border-color:#d3dae6;cursor:not-allowed}
+.estat{text-align:center;font-weight:700;color:var(--grn);min-height:1.5em;margin:10px 0 0}
+.estat.err{color:var(--red)}
+
+.fx{position:fixed;z-index:80;pointer-events:none;font-size:34px;animation:fly 1.3s ease-out forwards}
+@keyframes bob{50%{transform:translateY(-4px)}}
+@keyframes pulse{50%{transform:scale(1.06)}}
+@keyframes stamp{0%{transform:scale(2.6) rotate(-30deg);opacity:0}100%{transform:scale(1) rotate(-12deg);opacity:1}}
+@keyframes fly{0%{transform:translate(0,0) scale(.4);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.2) rotate(200deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header class="hero">
+  <svg id="city" viewBox="0 0 1200 170" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+  <div class="top">
+   <span class="side l" aria-hidden="true">🚒</span><span class="side r" aria-hidden="true">🚓</span>
+   <h1 aria-label="每日任務卡"><span style="--c:#1f5fd6">每</span><span style="--c:#e8392f">日</span><span style="--c:#2fa84a">任</span><span style="--c:#1f5fd6">務</span><span style="--c:#e8392f">卡</span></h1>
+   <div class="ribbon">⭐ <span>Ethan 侯學一 · 小一</span> ⭐</div>
+   <p class="date" id="date"></p>
+  </div>
+  <div class="roadbox">
+   <div class="rtxt"><span>🚦 出發</span><span>今天完成 <span id="cnt" class="num">0 / 0</span></span></div>
+   <div class="road"><div class="ticks" id="ticks"></div><span id="car" aria-hidden="true">🚗</span></div>
+  </div>
+ </header>
+
+ <div id="plan"></div>
+
+ <button class="go" id="go">今天還沒有任務</button>
+
+ <section class="panel" id="card" style="--c:var(--grn)">
+  <h2>⭐ 集點卡</h2>
+  <div class="slots" id="slots"></div>
+  <div class="prize"><span class="tr" aria-hidden="true">🏆</span><p>集滿 <b>30</b> 個點數<br>可換小禮物喔！<small id="have"></small></p></div>
+ </section>
+
+ <details class="parent" id="parent">
+  <summary>🔒 家長區</summary>
+  <div id="gate"><p class="small">請家長回答：<b id="qq"></b></p><div class="in"><input id="qa" inputmode="numeric" autocomplete="off" aria-label="答案"><button class="btn" id="qb">確認</button></div></div>
+  <div id="pc" hidden>
+   <div class="in"><button class="btn y" id="edit">✏️ 編輯每日任務</button></div>
+   <p class="small" id="sync">進度存在這台裝置上。</p>
+   <div class="in"><button class="btn g" id="p1">補一點 +1</button><button class="btn o" id="m1">扣一點 −1</button><button class="btn o" id="rt">今天的勾選重來</button><button class="btn r" id="nc">換一張新卡</button></div>
+  </div>
+ </details>
+</div>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="mt">
+ <div class="box" id="box"><div class="bh"><h3 id="mt"></h3><button class="x" id="x" aria-label="關閉">✕</button></div><div id="mb"></div></div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const p2=n=>String(n).padStart(2,'0');
+const fmt=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
+const addDays=(s,n)=>{const[y,m,d]=s.split('-').map(Number);return fmt(new Date(y,m-1,d+n))};
+const WK='日一二三四五六';
+const label=s=>{const[y,m,d]=s.split('-').map(Number);const dt=new Date(y,m-1,d);return `${m} 月 ${d} 日　星期${WK[dt.getDay()]}`};
+const today=fmt(new Date());
+$('#date').textContent=label(today);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const okId=i=>typeof i==='string'&&/^[A-Za-z0-9_-]{6,64}$/.test(i);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const uid=()=>Math.random().toString(36).slice(2,10);
+
+const SUB={zh:{n:'國語',ic:'📕',c:'var(--red)'},en:{n:'英文',ic:'📘',c:'var(--blue)'},ma:{n:'數學',ic:'📗',c:'var(--grn)'},ot:{n:'其他',ic:'📒',c:'#e0a100'}};
+const VE=['🚗','🚒','🚓','🚌','🚄','🚚','🚑','🏎️','🚜','🚙'];
+
+/* ---------- storage ---------- */
+const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const norm=d=>({items:(d&&Array.isArray(d.items)?d.items:[]).filter(x=>x&&typeof x.id==='string').map(x=>({id:String(x.id).slice(0,20),sub:SUB[x.sub]?x.sub:'ot',name:String(x.name||'').slice(0,80),imgs:Array.isArray(x.imgs)?x.imgs.filter(okId).slice(0,12):[]}))});
+
+let S=lsGet('ethanCard');if(!S||!Array.isArray(S.stamps))S={days:{},stamps:[],t:0};S.days=S.days||{};
+let PLAN=norm(lsGet('ethanPlan:'+today));
+let db=null,assets=null,cardRef=null,cardChain=Promise.resolve(),queued=false;
+const chains={};
+const day=()=>S.days[today]||(S.days[today]={});
+function save(){
+ S.t=Date.now();const ks=Object.keys(S.days).sort();while(ks.length>21)delete S.days[ks.shift()];
+ lsSet('ethanCard',S);
+ if(cardRef&&!queued){queued=true;cardChain=cardChain.then(()=>{queued=false;return cardRef.set(clone(S))}).catch(()=>{})}
+}
+function writePlan(d,p){
+ lsSet('ethanPlan:'+d,p);
+ if(!db)return Promise.resolve();
+ const c=(chains[d]||Promise.resolve()).catch(()=>{}).then(()=>db.doc('plans/'+d).set(clone(p)));
+ chains[d]=c;return c;
+}
+async function loadPlan(d){
+ if(d===today)return clone(PLAN);
+ if(db){try{const s=await db.doc('plans/'+d).get();if(s.exists)return norm(s.data());return norm(lsGet('ethanPlan:'+d))}catch(e){}}
+ return norm(lsGet('ethanPlan:'+d));
+}
+(async()=>{try{
+ if(!window.claude||!claude.use)return;
+ db=await claude.use('db');if(!db)return;
+ db.doc('plans/'+today).onSnapshot(s=>{PLAN=s.exists?norm(s.data()):{items:[]};lsSet('ethanPlan:'+today,PLAN);render()},()=>{});
+ const ref=db.doc('ethan/card');const snap=await ref.get();cardRef=ref;
+ $('#sync').textContent='任務、圖片和集點都存在雲端，用同一個帳號在手機、平板都看得到。';
+ const d=snap.exists?snap.data():null;
+ if(d&&Array.isArray(d.stamps)&&(d.t||0)>(S.t||0)){S=clone(d);S.days=S.days||{};lsSet('ethanCard',S);render()}else if(S.t)save();
+}catch(e){}})();
+(async()=>{try{if(window.claude&&claude.use)assets=await claude.use('assets')}catch(e){assets=null}})();
+
+/* ---------- fx ---------- */
+let ac;function tone(ok){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const t0=ac.currentTime;(ok?[660,880,1320]:[300,220]).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=t0+i*.1;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.28);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.3)})}catch(e){}}
+function burst(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const em=['⭐','🎉','✨','🚗','🌟','🏁'];for(let i=0;i<18;i++){const s=document.createElement('span');s.className='fx';s.textContent=em[i%em.length];s.style.left=(innerWidth/2)+'px';s.style.top=(innerHeight/2)+'px';const a=Math.random()*Math.PI*2,r=120+Math.random()*200;s.style.setProperty('--dx',Math.cos(a)*r+'px');s.style.setProperty('--dy',Math.sin(a)*r+'px');document.body.appendChild(s);setTimeout(()=>s.remove(),1400)}}
+
+const city=[];for(let i=0;i<30;i++){const w=30+((i*37)%40),h=50+((i*53)%90),x=i*42-10;city.push(`<rect x="${x}" y="${170-h}" width="${w}" height="${h}" rx="4" fill="${i%3?'#a9d8ff':'#8cc8f7'}"/>`);for(let y=170-h+10;y<160;y+=16)city.push(`<rect x="${x+8}" y="${y}" width="6" height="7" fill="#e6f5ff"/><rect x="${x+w-14}" y="${y}" width="6" height="7" fill="#e6f5ff"/>`)}
+for(let i=0;i<20;i++)city.push(`<circle cx="${i*64+20}" cy="166" r="${16+(i*7)%10}" fill="${i%2?'#59c36a':'#3fae55'}"/>`);
+$('#city').innerHTML=city.join('');
+
+/* ---------- kid view ---------- */
+const items=()=>PLAN.items.filter(x=>x.name.trim()||x.imgs.length);
+function render(){
+ const list=items(),d=day(),N=list.length,n=list.filter(x=>d[x.id]).length;
+ $('#plan').innerHTML=Object.keys(SUB).map(k=>{const g=list.filter(x=>x.sub===k);
+  if(!g.length){if(k!=='zh'&&k!=='en')return'';return `<section class="panel" style="--c:${SUB[k].c}"><h2>${SUB[k].ic} ${SUB[k].n}任務</h2><div class="empty"><div class="big">🚧</div><p>還沒有任務喔！</p><small>等爸爸媽媽到最下面的「家長區」填上評量</small></div></section>`}
+  return `<section class="panel" style="--c:${SUB[k].c}"><h2>${SUB[k].ic} ${SUB[k].n}任務</h2><div class="tasks">${g.map(x=>`<button class="task${d[x.id]?' done':''}" data-id="${esc(x.id)}"><span class="ic">${x.imgs.length?`<img src="/_blob/${x.imgs[0]}" alt="">`:SUB[k].ic}</span><span class="tx"><b>${esc(x.name||SUB[k].n+'評量')}</b><small>${x.imgs.length?`📷 ${x.imgs.length} 張圖，點我看看`:'點我看看'}</small></span></button>`).join('')}</div></section>`}).join('');
+ $('#car').style.setProperty('--p',N?n/N:0);$('#cnt').textContent=`${n} / ${N}`;
+ $('#ticks').innerHTML=Array.from({length:Math.max(N,1)},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('');
+ const stamped=S.stamps.includes(today),full=S.stamps.length>=30,go=$('#go');go.className='go';
+ if(full){go.textContent='🏆 集滿 30 點了！';go.classList.add('did')}
+ else if(stamped){go.textContent='✅ 今天的章蓋好了！明天見 👋';go.classList.add('did')}
+ else if(!N)go.textContent='今天還沒有任務';
+ else if(n<N)go.textContent=`還差 ${N-n} 個任務就能蓋章`;
+ else{go.textContent='🎉 蓋今天的章！';go.classList.add('ready')}
+ const can=N>0&&n===N&&!stamped&&!full;
+ $('#slots').innerHTML=Array.from({length:30},(_,k)=>{const s=S.stamps[k];
+  if(s){const m=/^(\d+)-(\d+)-(\d+)$/.exec(s);return `<div class="slot on" data-k="${k}"><span class="n">${k+1}</span><span class="st">${VE[k%10]}</span><span class="d">${m?(+m[2])+'/'+(+m[3]):'補'}</span></div>`}
+  return `<div class="slot${can&&k===S.stamps.length?' next':''}"><span class="n">${k+1}</span><span class="st">★</span></div>`}).join('');
+ $('#have').textContent=full?'太厲害了！去跟爸爸媽媽換禮物吧！':`已經有 ${S.stamps.length} 點，還差 ${30-S.stamps.length} 點`;
+}
+
+const sheet=$('#sheet'),mb=$('#mb');
+let onClose=null;
+function open(title,c){$('#mt').textContent=title;$('#box').style.setProperty('--c',c);sheet.classList.add('open');document.body.style.overflow='hidden';mb.innerHTML='';$('#box').scrollTop=0}
+function close(){if(onClose){const f=onClose;onClose=null;f()}sheet.classList.remove('open');document.body.style.overflow='';mb.innerHTML=''}
+$('#x').onclick=close;sheet.addEventListener('click',e=>{if(e.target===sheet)close()});addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet.classList.contains('open'))close()});
+
+function openTask(id){
+ const x=items().find(i=>i.id===id);if(!x)return;const s=SUB[x.sub],dn=!!day()[id];
+ open(`${s.ic} ${s.n}任務`,s.c);
+ mb.innerHTML=`<div class="word">${esc(x.name||s.n+'評量')}</div>${x.imgs.length?`<p class="hint">點圖片可以放大／縮小</p><div class="pics">${x.imgs.map(i=>`<img src="/_blob/${i}" alt="評量圖片">`).join('')}</div>`:''}<div class="row">${dn?'<button class="btn o" id="un">還沒做完</button>':'<button class="btn g" id="ok">我做完了 ✓</button>'}</div>`;
+ mb.querySelectorAll('.pics img').forEach(im=>im.onclick=()=>im.classList.toggle('z'));
+ if(dn)$('#un').onclick=()=>{delete day()[id];save();render();close()};
+ else $('#ok').onclick=()=>{day()[id]=1;save();render();tone(1);burst();
+  const list=items(),all=list.every(i=>day()[i.id]);
+  mb.innerHTML=`<div class="done"><div class="big">${all?'🏆':'🎉'}</div><h4>${all?'今天的任務全部完成！':'完成一項！好棒！'}</h4><p>${all?'快去蓋今天的章吧！':'小車又往終點前進了 🚗💨'}</p><button class="btn y" id="back">${all?'去蓋章 ⭐':'回到任務'}</button></div>`;
+  $('#back').onclick=()=>{close();if(all)$('#go').scrollIntoView({behavior:'smooth',block:'center'})}};
+}
+$('#plan').addEventListener('click',e=>{const b=e.target.closest('.task');if(b)openTask(b.dataset.id)});
+
+$('#go').onclick=()=>{const list=items(),n=list.filter(x=>day()[x.id]).length;
+ if(!list.length)return;
+ if(n<list.length){document.querySelector('.task:not(.done)')?.scrollIntoView({behavior:'smooth',block:'center'});return}
+ if(S.stamps.includes(today)||S.stamps.length>=30)return;
+ S.stamps.push(today);save();render();tone(1);burst();
+ const el=document.querySelector(`.slot[data-k="${S.stamps.length-1}"]`);if(el){el.classList.add('pop');el.scrollIntoView({behavior:'smooth',block:'center'})}};
+
+/* ---------- parent ---------- */
+let qa=0;const newQ=()=>{const a=6+Math.floor(Math.random()*4),b=6+Math.floor(Math.random()*4);qa=a*b;$('#qq').textContent=`${a} × ${b} = ?`};newQ();
+$('#qb').onclick=()=>{if(+$('#qa').value===qa){$('#gate').hidden=true;$('#pc').hidden=false}else{$('#qa').value='';newQ()}};
+$('#qa').addEventListener('keydown',e=>{if(e.key==='Enter')$('#qb').click()});
+$('#parent').addEventListener('toggle',()=>{if(!$('#parent').open){$('#gate').hidden=false;$('#pc').hidden=true;$('#qa').value='';newQ()}});
+function twice(btn,fn){let armed=false,tm,orig=btn.textContent;btn.onclick=()=>{if(!armed){armed=true;btn.textContent='再按一次確認';tm=setTimeout(()=>{armed=false;btn.textContent=orig},3000);return}clearTimeout(tm);armed=false;btn.textContent=orig;fn()}}
+$('#p1').onclick=()=>{if(S.stamps.length<30){S.stamps.push('x'+Date.now());save();render()}};
+twice($('#m1'),()=>{if(S.stamps.length){S.stamps.pop();save();render()}});
+twice($('#rt'),()=>{delete S.days[today];save();render()});
+twice($('#nc'),()=>{S.stamps=[];save();render()});
+
+/* ---------- editor ---------- */
+const ED={d:today,plan:{items:[]}};let edT=null,pendingSave=null;
+function setStat(t,err){const e=$('#es');if(e){e.textContent=t;e.className='estat'+(err?' err':'')}}
+function schedule(now){
+ const d=ED.d,p=clone(ED.plan);clearTimeout(edT);setStat('儲存中…');
+ const run=async()=>{pendingSave=null;try{await writePlan(d,p);if(d===today){PLAN=norm(p);render()}if(ED.d===d)setStat(db?'已儲存 ✓ 已同步到雲端':'已儲存在這台裝置 ✓')}catch(e){if(ED.d===d)setStat('儲存失敗，請再試一次',1)}};
+ pendingSave=run;edT=setTimeout(run,now?0:600);
+}
+function flush(){if(pendingSave){clearTimeout(edT);pendingSave()}}
+async function shrink(file){
+ try{const url=URL.createObjectURL(file);const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
+  const sc=Math.min(1,1800/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*sc);c.height=Math.round(img.naturalHeight*sc);
+  const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+  return await new Promise(r=>c.toBlob(b=>r(b||file),'image/jpeg',.85))}catch(e){return file}
+}
+function edShell(){
+ mb.innerHTML=`<div class="dbar"><button class="btn o" id="dp" aria-label="前一天">◀</button><input type="date" id="dd" aria-label="選日期"><button class="btn o" id="dn" aria-label="後一天">▶</button></div><p class="dlab" id="dl"></p><div id="el"></div><div class="row"><button class="btn" id="add">＋ 新增一項評量</button><button class="btn o" id="cp">複製前一天的任務</button></div><p class="estat" id="es"></p><p class="small">寫上評量名稱（例如：國語習作 第5課 P.12），可以拍照上傳評量頁面讓 Ethan 認得是哪一本。可以先排好明天以後的任務。</p>`;
+ $('#dp').onclick=()=>goDate(addDays(ED.d,-1));$('#dn').onclick=()=>goDate(addDays(ED.d,1));
+ $('#dd').onchange=e=>{if(/^\d{4}-\d{2}-\d{2}$/.test(e.target.value))goDate(e.target.value)};
+ $('#add').onclick=()=>{ED.plan.items.push({id:uid(),sub:'zh',name:'',imgs:[]});edList();schedule();const ins=mb.querySelectorAll('.ertop input');ins[ins.length-1]?.focus()};
+ $('#cp').onclick=async()=>{flush();const prev=await loadPlan(addDays(ED.d,-1));if(!prev.items.length){setStat('前一天沒有任務可以複製',1);return}
+  prev.items.forEach(x=>ED.plan.items.push({...x,id:uid()}));edList();schedule(1)};
+ const el=$('#el');
+ el.addEventListener('input',e=>{const r=e.target.closest('.erow');if(!r)return;const it=ED.plan.items[+r.dataset.i];if(e.target.matches('.ertop input')){it.name=e.target.value.slice(0,80);schedule()}});
+ el.addEventListener('change',async e=>{const r=e.target.closest('.erow');if(!r)return;const it=ED.plan.items[+r.dataset.i];
+  if(e.target.matches('select')){it.sub=e.target.value;schedule(1)}
+  if(e.target.matches('input[type=file]')){const files=[...e.target.files];e.target.value='';if(!assets||!files.length)return;const d=ED.d;
+   for(const [k,f] of files.entries()){setStat(`上傳圖片中… ${k+1}/${files.length}`);
+    try{const b=await shrink(f);const res=await assets.upload(b,{type:b.type&&b.type!=='image/heic'?b.type:'image/jpeg'});if(ED.d!==d)return;if(okId(res.id)){it.imgs.push(res.id);edList()}}
+    catch(err){setStat(err&&err.code==='unsupported_type'?'這種圖片格式不支援，請改用 JPG 或 PNG':err&&err.code==='too_large'?'圖片太大了，請換一張':'圖片上傳失敗，請再試一次',1);return}}
+   schedule(1)}});
+ el.addEventListener('click',e=>{const r=e.target.closest('.erow');if(!r)return;const i=+r.dataset.i;
+  if(e.target.closest('.del')){ED.plan.items.splice(i,1);edList();schedule(1)}
+  const rm=e.target.closest('.rm');if(rm){ED.plan.items[i].imgs.splice(+rm.dataset.k,1);edList();schedule(1)}});
+}
+function edList(){
+ $('#dd').value=ED.d;$('#dl').textContent=(ED.d===today?'今天・':'')+label(ED.d);
+ const up=!!assets;
+ $('#el').innerHTML=ED.plan.items.length?ED.plan.items.map((x,i)=>`<div class="erow" data-i="${i}"><div class="ertop"><select aria-label="科目">${Object.keys(SUB).map(k=>`<option value="${k}"${x.sub===k?' selected':''}>${SUB[k].ic} ${SUB[k].n}</option>`).join('')}</select><input value="${esc(x.name)}" placeholder="評量名稱" maxlength="80" aria-label="評量名稱"><button class="del" aria-label="刪除這項">🗑</button></div><div class="thumbs">${x.imgs.map((id,k)=>`<span class="th"><img src="/_blob/${id}" alt=""><button class="rm" data-k="${k}" aria-label="移除圖片">✕</button></span>`).join('')}<label class="addimg${up?'':' off'}">${up?'📷<br>加圖片':'需用家長<br>帳號開啟'}${up?'<input type="file" accept="image/*" multiple>':''}</label></div></div>`).join(''):`<p class="hint">這天還沒有任務，按「＋ 新增一項評量」開始排。</p>`;
+}
+async function goDate(d){flush();ED.d=d;setStat('');$('#el').innerHTML='<p class="hint">讀取中…</p>';$('#dd').value=d;$('#dl').textContent=label(d);ED.plan=await loadPlan(d);if(!ED.plan.items.length)ED.plan.items=[{id:uid(),sub:'zh',name:'',imgs:[]},{id:uid(),sub:'en',name:'',imgs:[]}];if(ED.d===d)edList()}
+$('#edit').onclick=()=>{open('✏️ 編輯每日任務','#e0a100');onClose=flush;edShell();goDate(today)};
+
+render();
+}
+</script>
+</body>
+</html>
