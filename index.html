@@ -129,6 +129,9 @@ h1 span:nth-child(odd){transform:rotate(-4deg)}h1 span:nth-child(even){transform
 .estat{text-align:center;font-weight:700;color:var(--grn);min-height:1.5em;margin:10px 0 0}
 .estat.err{color:var(--red)}
 
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;background:#1b2a4a;color:#fff;font-weight:700;padding:12px 20px;border-radius:999px;z-index:90;max-width:calc(100% - 32px);text-align:center;transition:.25s;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.btn:disabled{opacity:.55}
 .fx{position:fixed;z-index:80;pointer-events:none;font-size:34px;animation:fly 1.3s ease-out forwards}
 @keyframes bob{50%{transform:translateY(-4px)}}
 @keyframes pulse{50%{transform:scale(1.06)}}
@@ -167,9 +170,9 @@ h1 span:nth-child(odd){transform:rotate(-4deg)}h1 span:nth-child(even){transform
   <summary>🔒 家長區</summary>
   <div id="gate"><p class="small">請家長回答：<b id="qq"></b></p><div class="in"><input id="qa" inputmode="numeric" autocomplete="off" aria-label="答案"><button class="btn" id="qb">確認</button></div></div>
   <div id="pc" hidden>
-   <div class="in"><button class="btn y" id="edit">✏️ 編輯每日任務</button></div>
-   <p class="small" id="sync">進度存在這台裝置上。</p>
-   <div class="in"><button class="btn g" id="p1">補一點 +1</button><button class="btn o" id="m1">扣一點 −1</button><button class="btn o" id="rt">今天的勾選重來</button><button class="btn r" id="nc">換一張新卡</button></div>
+   <p class="small">在家長<b>登入的裝置</b>上修改後，所有打開這個連結的手機、平板都會看到一樣的任務和集點卡（不用登入）。</p>
+   <div class="in"><button class="btn y" id="edit">✏️ 編輯每日任務</button><button class="btn g" id="stampBtn">⭐ 幫今天蓋章</button></div>
+   <div class="in"><button class="btn o" id="p1">補一點 +1</button><button class="btn o" id="m1">扣一點 −1</button><button class="btn o" id="rt">這台的勾選重來</button><button class="btn r" id="nc">換一張新卡</button></div>
   </div>
  </details>
 </div>
@@ -177,9 +180,12 @@ h1 span:nth-child(odd){transform:rotate(-4deg)}h1 span:nth-child(even){transform
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="mt">
  <div class="box" id="box"><div class="bh"><h3 id="mt"></h3><button class="x" id="x" aria-label="關閉">✕</button></div><div id="mb"></div></div>
 </div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script type="application/json" id="data">{"plans":{},"stamps":[],"t":0}</script>
 <script>
 {
+const SNAP='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
 const $=s=>document.querySelector(s);
 const p2=n=>String(n).padStart(2,'0');
 const fmt=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
@@ -190,59 +196,51 @@ const today=fmt(new Date());
 $('#date').textContent=label(today);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const okId=i=>typeof i==='string'&&/^[A-Za-z0-9_-]{6,64}$/.test(i);
+const isDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(s);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const uid=()=>Math.random().toString(36).slice(2,10);
-
 const SUB={zh:{n:'國語',ic:'📕',c:'var(--red)'},en:{n:'英文',ic:'📘',c:'var(--blue)'},ma:{n:'數學',ic:'📗',c:'var(--grn)'},ot:{n:'其他',ic:'📒',c:'#e0a100'}};
 const VE=['🚗','🚒','🚓','🚌','🚄','🚚','🚑','🏎️','🚜','🚙'];
-
-/* ---------- storage ---------- */
-const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
-const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const norm=d=>({items:(d&&Array.isArray(d.items)?d.items:[]).filter(x=>x&&typeof x.id==='string').map(x=>({id:String(x.id).slice(0,20),sub:SUB[x.sub]?x.sub:'ot',name:String(x.name||'').slice(0,80),imgs:Array.isArray(x.imgs)?x.imgs.filter(okId).slice(0,12):[]}))});
 
-let S=lsGet('ethanCard');if(!S||!Array.isArray(S.stamps))S={days:{},stamps:[],t:0};S.days=S.days||{};
-let PLAN=norm(lsGet('ethanPlan:'+today));
-let db=null,assets=null,cardRef=null,cardChain=Promise.resolve(),queued=false;
-const chains={};
-const day=()=>S.days[today]||(S.days[today]={});
-function save(){
- S.t=Date.now();const ks=Object.keys(S.days).sort();while(ks.length>21)delete S.days[ks.shift()];
- lsSet('ethanCard',S);
- if(cardRef&&!queued){queued=true;cardChain=cardChain.then(()=>{queued=false;return cardRef.set(clone(S))}).catch(()=>{})}
-}
-function writePlan(d,p){
- lsSet('ethanPlan:'+d,p);
- if(!db)return Promise.resolve();
- const c=(chains[d]||Promise.resolve()).catch(()=>{}).then(()=>db.doc('plans/'+d).set(clone(p)));
- chains[d]=c;return c;
-}
-async function loadPlan(d){
- if(d===today)return clone(PLAN);
- if(db){try{const s=await db.doc('plans/'+d).get();if(s.exists)return norm(s.data());return norm(lsGet('ethanPlan:'+d))}catch(e){}}
- return norm(lsGet('ethanPlan:'+d));
-}
-(async()=>{try{
- if(!window.claude||!claude.use)return;
- db=await claude.use('db');if(!db)return;
- db.doc('plans/'+today).onSnapshot(s=>{PLAN=s.exists?norm(s.data()):{items:[]};lsSet('ethanPlan:'+today,PLAN);render()},()=>{});
- const ref=db.doc('ethan/card');const snap=await ref.get();cardRef=ref;
- $('#sync').textContent='任務、圖片和集點都存在雲端，用同一個帳號在手機、平板都看得到。';
- const d=snap.exists?snap.data():null;
- if(d&&Array.isArray(d.stamps)&&(d.t||0)>(S.t||0)){S=clone(d);S.days=S.days||{};lsSet('ethanCard',S);render()}else if(S.t)save();
-}catch(e){}})();
-(async()=>{try{if(window.claude&&claude.use)assets=await claude.use('assets')}catch(e){assets=null}})();
+/* ---------- shared data: lives inside this page ---------- */
+let DATA={plans:{},stamps:[],t:0};
+try{const d=JSON.parse($('#data').textContent);if(d&&typeof d==='object'){
+ if(d.plans&&typeof d.plans==='object')for(const k of Object.keys(d.plans))if(isDate(k))DATA.plans[k]=norm(d.plans[k]);
+ if(Array.isArray(d.stamps))DATA.stamps=d.stamps.filter(s=>typeof s==='string').slice(0,30);DATA.t=+d.t||0}}catch(e){}
+const PLAN=DATA.plans[today]||{items:[]};
 
-/* ---------- images: cloud (/_blob) or this device (IndexedDB) ---------- */
-let idbP=null;
-const idb=()=>idbP||(idbP=new Promise((res,rej)=>{try{const r=indexedDB.open('ethanImgs',1);r.onupgradeneeded=()=>r.result.createObjectStore('imgs');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
-const idbPut=async(id,blob)=>{const d=await idb();return new Promise((res,rej)=>{const t=d.transaction('imgs','readwrite');t.objectStore('imgs').put(blob,id);t.oncomplete=res;t.onerror=()=>rej(t.error)})};
-const idbGet=async id=>{const d=await idb();return new Promise((res,rej)=>{const q=d.transaction('imgs').objectStore('imgs').get(id);q.onsuccess=()=>res(q.result||null);q.onerror=()=>rej(q.error)})};
-const isLocal=id=>id.startsWith('L-');
-const URLS={};
-const imgTag=(id,alt,cls)=>isLocal(id)?`<img data-l="${id}" alt="${alt||''}"${cls?` class="${cls}"`:''} src="${URLS[id]||'data:image/gif;base64,R0lGODlhAQABAAAAACw='}">`:`<img src="/_blob/${id}" alt="${alt||''}"${cls?` class="${cls}"`:''}>`;
-function hydrate(root){root.querySelectorAll('img[data-l]').forEach(async im=>{const id=im.dataset.l;if(URLS[id]){im.src=URLS[id];return}
- try{const b=await idbGet(id);if(b){URLS[id]=URL.createObjectURL(b);im.src=URLS[id]}else{im.alt='這張圖存在另一台裝置'}}catch(e){}})}
+/* ---------- this device: Ethan's ticks ---------- */
+const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let DONE=lsGet('ethanDone')||{};
+const day=()=>DONE[today]||(DONE[today]={});
+function saveDone(){const ks=Object.keys(DONE).sort();while(ks.length>14)delete DONE[ks.shift()];lsSet('ethanDone',DONE)}
+
+/* ---------- capabilities ---------- */
+let art=null,assets=null;
+(async()=>{try{if(window.claude&&claude.use)art=await claude.use('artifact')}catch(e){}})();
+(async()=>{try{if(window.claude&&claude.use)assets=await claude.use('assets')}catch(e){}})();
+function toast(t,ms){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),ms||3200)}
+async function source(){
+ for(const u of [location.pathname,'index.html','./']){try{const r=await fetch(u,{cache:'no-store',credentials:'same-origin'});if(r.ok){const t=await r.text();if(t.includes('id="data">')&&t.includes('ethanDone'))return t}}catch(e){}}
+ return SNAP;
+}
+async function commit(mut,msg){
+ if(!art){toast('這台裝置沒有登入，只能看不能改。請用家長登入的裝置修改。',5000);return false}
+ const next=clone(DATA);mut(next);next.t=Date.now();
+ const old=addDays(today,-14);for(const k of Object.keys(next.plans)){const p=norm(next.plans[k]);p.items=p.items.filter(x=>x.name.trim()||x.imgs.length);if(k<old||!p.items.length)delete next.plans[k];else next.plans[k]=p}
+ next.stamps=next.stamps.slice(0,30);
+ const json=JSON.stringify(next).replace(/</g,'\\u003c');
+ const src=await source();
+ const html=src.replace(/(<script type="application\/json" id="data">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+json+b);
+ if(html===src&&!src.includes(json)){toast('更新失敗，請再試一次',4000);return false}
+ try{sessionStorage.setItem('ethanMsg',JSON.stringify({m:msg,at:Date.now()}))}catch(e){}
+ toast('更新中…',20000);
+ try{await art.publish(html);return true}
+ catch(e){try{sessionStorage.removeItem('ethanMsg')}catch(_){}
+  const c=e&&e.code;toast(c==='not_granted'||c==='not_writer'?'這台裝置沒有登入，只能看不能改。請用家長登入的裝置修改。':c==='conflict'?'剛好有人同時在改，頁面已更新，請再做一次。':'更新失敗，請再試一次',5000);return false}
+}
 
 /* ---------- fx ---------- */
 let ac;function tone(ok){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const t0=ac.currentTime;(ok?[660,880,1320]:[300,220]).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=t0+i*.1;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.28);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.3)})}catch(e){}}
@@ -254,112 +252,111 @@ $('#city').innerHTML=city.join('');
 
 /* ---------- kid view ---------- */
 const items=()=>PLAN.items.filter(x=>x.name.trim()||x.imgs.length);
+const img=(id,alt,cls)=>`<img src="/_blob/${id}" alt="${alt||''}"${cls?` class="${cls}"`:''} onerror="this.style.visibility='hidden'">`;
 function render(){
  const list=items(),d=day(),N=list.length,n=list.filter(x=>d[x.id]).length;
  $('#plan').innerHTML=Object.keys(SUB).map(k=>{const g=list.filter(x=>x.sub===k);
   if(!g.length){if(k!=='zh'&&k!=='en')return'';return `<section class="panel" style="--c:${SUB[k].c}"><h2>${SUB[k].ic} ${SUB[k].n}任務</h2><div class="empty"><div class="big">🚧</div><p>還沒有任務喔！</p><small>等爸爸媽媽到最下面的「家長區」填上評量</small></div></section>`}
-  return `<section class="panel" style="--c:${SUB[k].c}"><h2>${SUB[k].ic} ${SUB[k].n}任務</h2><div class="tasks">${g.map(x=>`<button class="task${d[x.id]?' done':''}" data-id="${esc(x.id)}"><span class="ic">${x.imgs.length?imgTag(x.imgs[0]):SUB[k].ic}</span><span class="tx"><b>${esc(x.name||SUB[k].n+'評量')}</b><small>${x.imgs.length?`📷 ${x.imgs.length} 張圖，點我看看`:'點我看看'}</small></span></button>`).join('')}</div></section>`}).join('');
- hydrate($('#plan'));
+  return `<section class="panel" style="--c:${SUB[k].c}"><h2>${SUB[k].ic} ${SUB[k].n}任務</h2><div class="tasks">${g.map(x=>`<button class="task${d[x.id]?' done':''}" data-id="${esc(x.id)}"><span class="ic">${x.imgs.length?img(x.imgs[0]):SUB[k].ic}</span><span class="tx"><b>${esc(x.name||SUB[k].n+'評量')}</b><small>${x.imgs.length?`📷 ${x.imgs.length} 張圖，點我看看`:'點我看看'}</small></span></button>`).join('')}</div></section>`}).join('');
  $('#car').style.setProperty('--p',N?n/N:0);$('#cnt').textContent=`${n} / ${N}`;
  $('#ticks').innerHTML=Array.from({length:Math.max(N,1)},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('');
- const stamped=S.stamps.includes(today),full=S.stamps.length>=30,go=$('#go');go.className='go';
+ const stamped=DATA.stamps.includes(today),full=DATA.stamps.length>=30,go=$('#go');go.className='go';
  if(full){go.textContent='🏆 集滿 30 點了！';go.classList.add('did')}
  else if(stamped){go.textContent='✅ 今天的章蓋好了！明天見 👋';go.classList.add('did')}
  else if(!N)go.textContent='今天還沒有任務';
- else if(n<N)go.textContent=`還差 ${N-n} 個任務就能蓋章`;
- else{go.textContent='🎉 蓋今天的章！';go.classList.add('ready')}
+ else if(n<N)go.textContent=`還差 ${N-n} 個任務`;
+ else{go.textContent='🎉 全部完成！請爸媽檢查後幫你蓋章';go.classList.add('ready')}
  const can=N>0&&n===N&&!stamped&&!full;
- $('#slots').innerHTML=Array.from({length:30},(_,k)=>{const s=S.stamps[k];
+ $('#slots').innerHTML=Array.from({length:30},(_,k)=>{const s=DATA.stamps[k];
   if(s){const m=/^(\d+)-(\d+)-(\d+)$/.exec(s);return `<div class="slot on" data-k="${k}"><span class="n">${k+1}</span><span class="st">${VE[k%10]}</span><span class="d">${m?(+m[2])+'/'+(+m[3]):'補'}</span></div>`}
-  return `<div class="slot${can&&k===S.stamps.length?' next':''}"><span class="n">${k+1}</span><span class="st">★</span></div>`}).join('');
- $('#have').textContent=full?'太厲害了！去跟爸爸媽媽換禮物吧！':`已經有 ${S.stamps.length} 點，還差 ${30-S.stamps.length} 點`;
+  return `<div class="slot${can&&k===DATA.stamps.length?' next':''}"><span class="n">${k+1}</span><span class="st">★</span></div>`}).join('');
+ $('#have').textContent=full?'太厲害了！去跟爸爸媽媽換禮物吧！':`已經有 ${DATA.stamps.length} 點，還差 ${30-DATA.stamps.length} 點`;
+ $('#stampBtn').disabled=stamped||full;$('#stampBtn').textContent=stamped?'✅ 今天已蓋章':'⭐ 幫今天蓋章';
 }
 
 const sheet=$('#sheet'),mb=$('#mb');
-let onClose=null;
+let beforeClose=null;
 function open(title,c){$('#mt').textContent=title;$('#box').style.setProperty('--c',c);sheet.classList.add('open');document.body.style.overflow='hidden';mb.innerHTML='';$('#box').scrollTop=0}
-function close(){if(onClose){const f=onClose;onClose=null;f()}sheet.classList.remove('open');document.body.style.overflow='';mb.innerHTML=''}
+function close(){if(beforeClose&&beforeClose()===false)return;beforeClose=null;sheet.classList.remove('open');document.body.style.overflow='';mb.innerHTML=''}
 $('#x').onclick=close;sheet.addEventListener('click',e=>{if(e.target===sheet)close()});addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet.classList.contains('open'))close()});
 
 function openTask(id){
  const x=items().find(i=>i.id===id);if(!x)return;const s=SUB[x.sub],dn=!!day()[id];
  open(`${s.ic} ${s.n}任務`,s.c);
- mb.innerHTML=`<div class="word">${esc(x.name||s.n+'評量')}</div>${x.imgs.length?`<p class="hint">點圖片可以放大／縮小</p><div class="pics">${x.imgs.map(i=>imgTag(i,'評量圖片')).join('')}</div>`:''}<div class="row">${dn?'<button class="btn o" id="un">還沒做完</button>':'<button class="btn g" id="ok">我做完了 ✓</button>'}</div>`;
- hydrate(mb);
+ mb.innerHTML=`<div class="word">${esc(x.name||s.n+'評量')}</div>${x.imgs.length?`<p class="hint">點圖片可以放大／縮小</p><div class="pics">${x.imgs.map(i=>img(i,'評量圖片')).join('')}</div>`:''}<div class="row">${dn?'<button class="btn o" id="un">還沒做完</button>':'<button class="btn g" id="ok">我做完了 ✓</button>'}</div>`;
  mb.querySelectorAll('.pics img').forEach(im=>im.onclick=()=>im.classList.toggle('z'));
- if(dn)$('#un').onclick=()=>{delete day()[id];save();render();close()};
- else $('#ok').onclick=()=>{day()[id]=1;save();render();tone(1);burst();
-  const list=items(),all=list.every(i=>day()[i.id]);
-  mb.innerHTML=`<div class="done"><div class="big">${all?'🏆':'🎉'}</div><h4>${all?'今天的任務全部完成！':'完成一項！好棒！'}</h4><p>${all?'快去蓋今天的章吧！':'小車又往終點前進了 🚗💨'}</p><button class="btn y" id="back">${all?'去蓋章 ⭐':'回到任務'}</button></div>`;
-  $('#back').onclick=()=>{close();if(all)$('#go').scrollIntoView({behavior:'smooth',block:'center'})}};
+ if(dn)$('#un').onclick=()=>{delete day()[id];saveDone();render();close()};
+ else $('#ok').onclick=()=>{day()[id]=1;saveDone();render();tone(1);burst();
+  const all=items().every(i=>day()[i.id]);
+  mb.innerHTML=`<div class="done"><div class="big">${all?'🏆':'🎉'}</div><h4>${all?'今天的任務全部完成！':'完成一項！好棒！'}</h4><p>${all?'拿給爸爸媽媽檢查，就可以蓋章囉！':'小車又往終點前進了 🚗💨'}</p><button class="btn y" id="back">${all?'好的 ⭐':'回到任務'}</button></div>`;
+  $('#back').onclick=close};
 }
 $('#plan').addEventListener('click',e=>{const b=e.target.closest('.task');if(b)openTask(b.dataset.id)});
-
-$('#go').onclick=()=>{const list=items(),n=list.filter(x=>day()[x.id]).length;
- if(!list.length)return;
- if(n<list.length){document.querySelector('.task:not(.done)')?.scrollIntoView({behavior:'smooth',block:'center'});return}
- if(S.stamps.includes(today)||S.stamps.length>=30)return;
- S.stamps.push(today);save();render();tone(1);burst();
- const el=document.querySelector(`.slot[data-k="${S.stamps.length-1}"]`);if(el){el.classList.add('pop');el.scrollIntoView({behavior:'smooth',block:'center'})}};
+$('#go').onclick=()=>{const list=items();if(!list.length)return;const nd=document.querySelector('.task:not(.done)');if(nd)nd.scrollIntoView({behavior:'smooth',block:'center'})};
 
 /* ---------- parent ---------- */
 let qa=0;const newQ=()=>{const a=6+Math.floor(Math.random()*4),b=6+Math.floor(Math.random()*4);qa=a*b;$('#qq').textContent=`${a} × ${b} = ?`};newQ();
-$('#qb').onclick=()=>{if(+$('#qa').value===qa){$('#gate').hidden=true;$('#pc').hidden=false}else{$('#qa').value='';newQ()}};
+const unlock=()=>{$('#gate').hidden=true;$('#pc').hidden=false};
+$('#qb').onclick=()=>{if(+$('#qa').value===qa)unlock();else{$('#qa').value='';newQ()}};
 $('#qa').addEventListener('keydown',e=>{if(e.key==='Enter')$('#qb').click()});
 $('#parent').addEventListener('toggle',()=>{if(!$('#parent').open){$('#gate').hidden=false;$('#pc').hidden=true;$('#qa').value='';newQ()}});
 function twice(btn,fn){let armed=false,tm,orig=btn.textContent;btn.onclick=()=>{if(!armed){armed=true;btn.textContent='再按一次確認';tm=setTimeout(()=>{armed=false;btn.textContent=orig},3000);return}clearTimeout(tm);armed=false;btn.textContent=orig;fn()}}
-$('#p1').onclick=()=>{if(S.stamps.length<30){S.stamps.push('x'+Date.now());save();render()}};
-twice($('#m1'),()=>{if(S.stamps.length){S.stamps.pop();save();render()}});
-twice($('#rt'),()=>{delete S.days[today];save();render()});
-twice($('#nc'),()=>{S.stamps=[];save();render()});
+$('#stampBtn').onclick=()=>{if(DATA.stamps.includes(today)||DATA.stamps.length>=30)return;commit(n=>{n.stamps.push(today)},'stamp')};
+$('#p1').onclick=()=>{if(DATA.stamps.length<30)commit(n=>{n.stamps.push('x'+Date.now())},'已補一點 ✓')};
+twice($('#m1'),()=>{if(DATA.stamps.length)commit(n=>{n.stamps.pop()},'已扣一點')});
+twice($('#rt'),()=>{delete DONE[today];saveDone();render();toast('這台的勾選已清除')});
+twice($('#nc'),()=>commit(n=>{n.stamps=[]},'已換一張新卡 ✓'));
 
 /* ---------- editor ---------- */
-const ED={d:today,plan:{items:[]}};let edT=null,pendingSave=null;
+let DRAFT={},dirty=false,cur=today;
+const blank=()=>({items:[{id:uid(),sub:'zh',name:'',imgs:[]},{id:uid(),sub:'en',name:'',imgs:[]}]});
+const P=()=>DRAFT[cur]||(DRAFT[cur]=blank());
 function setStat(t,err){const e=$('#es');if(e){e.textContent=t;e.className='estat'+(err?' err':'')}}
-function schedule(now){
- const d=ED.d,p=clone(ED.plan);clearTimeout(edT);setStat('儲存中…');
- const run=async()=>{pendingSave=null;try{await writePlan(d,p);if(d===today){PLAN=norm(p);render()}if(ED.d===d)setStat(db?'已儲存 ✓ 已同步到雲端':'已儲存在這台裝置 ✓')}catch(e){if(ED.d===d)setStat('儲存失敗，請再試一次',1)}};
- pendingSave=run;edT=setTimeout(run,now?0:600);
-}
-function flush(){if(pendingSave){clearTimeout(edT);pendingSave()}}
+const touch=()=>{dirty=true;setStat('有修改還沒儲存',1)};
 async function shrink(file){
- try{const url=URL.createObjectURL(file);const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
-  const sc=Math.min(1,1800/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*sc);c.height=Math.round(img.naturalHeight*sc);
-  const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+ try{const url=URL.createObjectURL(file);const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
+  const sc=Math.min(1,1800/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*sc);c.height=Math.round(im.naturalHeight*sc);
+  const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);
   return await new Promise(r=>c.toBlob(b=>r(b||file),'image/jpeg',.85))}catch(e){return file}
 }
 function edShell(){
- mb.innerHTML=`<div class="dbar"><button class="btn o" id="dp" aria-label="前一天">◀</button><input type="date" id="dd" aria-label="選日期"><button class="btn o" id="dn" aria-label="後一天">▶</button></div><p class="dlab" id="dl"></p><div id="el"></div><div class="row"><button class="btn" id="add">＋ 新增一項評量</button><button class="btn o" id="cp">複製前一天的任務</button></div><p class="estat" id="es"></p><p class="small">寫上評量名稱（例如：國語習作 第5課 P.12），可以拍照上傳評量頁面讓 Ethan 認得是哪一本。可以先排好明天以後的任務。</p>`;
- $('#dp').onclick=()=>goDate(addDays(ED.d,-1));$('#dn').onclick=()=>goDate(addDays(ED.d,1));
- $('#dd').onchange=e=>{if(/^\d{4}-\d{2}-\d{2}$/.test(e.target.value))goDate(e.target.value)};
- $('#add').onclick=()=>{ED.plan.items.push({id:uid(),sub:'zh',name:'',imgs:[]});edList();schedule();const ins=mb.querySelectorAll('.ertop input');ins[ins.length-1]?.focus()};
- $('#cp').onclick=async()=>{flush();const prev=await loadPlan(addDays(ED.d,-1));if(!prev.items.length){setStat('前一天沒有任務可以複製',1);return}
-  prev.items.forEach(x=>ED.plan.items.push({...x,id:uid()}));edList();schedule(1)};
+ mb.innerHTML=`<div class="dbar"><button class="btn o" id="dp" aria-label="前一天">◀</button><input type="date" id="dd" aria-label="選日期"><button class="btn o" id="dn" aria-label="後一天">▶</button></div><p class="dlab" id="dl"></p><div id="el"></div><div class="row"><button class="btn o" id="add">＋ 新增一項評量</button><button class="btn o" id="cp">複製前一天</button></div><div class="row"><button class="btn g" id="sv">💾 儲存並更新給大家看</button></div><p class="estat" id="es"></p><p class="small">可以切換日期，先把明天以後的任務一起排好，再按一次儲存。按下儲存後，所有打開這個連結的手機、平板都會更新。</p>`;
+ $('#dp').onclick=()=>goDate(addDays(cur,-1));$('#dn').onclick=()=>goDate(addDays(cur,1));
+ $('#dd').onchange=e=>{if(isDate(e.target.value))goDate(e.target.value)};
+ $('#add').onclick=()=>{P().items.push({id:uid(),sub:'zh',name:'',imgs:[]});edList();touch();const ins=mb.querySelectorAll('.ertop input');ins[ins.length-1]?.focus()};
+ $('#cp').onclick=()=>{const prev=DRAFT[addDays(cur,-1)];const src=prev?prev.items.filter(x=>x.name.trim()||x.imgs.length):[];if(!src.length){setStat('前一天沒有任務可以複製',1);return}
+  const p=P();p.items=p.items.filter(x=>x.name.trim()||x.imgs.length);src.forEach(x=>p.items.push({...clone(x),id:uid()}));edList();touch()};
+ $('#sv').onclick=async()=>{$('#sv').disabled=true;const d=clone(DRAFT);const ok=await commit(n=>{n.plans=d},'已儲存，大家都看得到了 ✓');if(!ok)$('#sv').disabled=false;else dirty=false};
  const el=$('#el');
- el.addEventListener('input',e=>{const r=e.target.closest('.erow');if(!r)return;const it=ED.plan.items[+r.dataset.i];if(e.target.matches('.ertop input')){it.name=e.target.value.slice(0,80);schedule()}});
- el.addEventListener('change',async e=>{const r=e.target.closest('.erow');if(!r)return;const it=ED.plan.items[+r.dataset.i];
-  if(e.target.matches('select')){it.sub=e.target.value;schedule(1)}
-  if(e.target.matches('input[type=file]')){const files=[...e.target.files];e.target.value='';if(!files.length)return;const d=ED.d;
-   for(const [k,f] of files.entries()){setStat(`加入圖片中… ${k+1}/${files.length}`);
-    try{const b=await shrink(f);let id;
-     if(assets){const res=await assets.upload(b,{type:b.type&&b.type!=='image/heic'?b.type:'image/jpeg'});id=res.id}
-     else{if(!/^image\/(jpeg|png|gif|webp)$/.test(b.type)){setStat('這種圖片格式不支援，請改用 JPG 或 PNG',1);return}id='L-'+uid()+uid();await idbPut(id,b);URLS[id]=URL.createObjectURL(b)}
-     if(ED.d!==d)return;if(okId(id)){it.imgs.push(id);edList()}}
-    catch(err){setStat(err&&err.code==='unsupported_type'?'這種圖片格式不支援，請改用 JPG 或 PNG':err&&err.code==='too_large'?'圖片太大了，請換一張':assets?'圖片上傳失敗，請再試一次':'這個瀏覽器不能存圖片（可能是無痕模式），請換一般模式開啟',1);return}}
-   schedule(1)}});
+ el.addEventListener('input',e=>{const r=e.target.closest('.erow');if(!r)return;if(e.target.matches('.ertop input')){P().items[+r.dataset.i].name=e.target.value.slice(0,80);touch()}});
+ el.addEventListener('change',async e=>{const r=e.target.closest('.erow');if(!r)return;const it=P().items[+r.dataset.i];
+  if(e.target.matches('select')){it.sub=e.target.value;touch()}
+  if(e.target.matches('input[type=file]')){const files=[...e.target.files];e.target.value='';if(!files.length)return;
+   if(!assets){setStat('這台裝置沒有登入，不能加圖片。請用家長登入的裝置。',1);return}
+   for(const [k,f] of files.entries()){setStat(`上傳圖片中… ${k+1}/${files.length}`);
+    try{const b=await shrink(f);const res=await assets.upload(b,{type:b.type&&b.type!=='image/heic'?b.type:'image/jpeg'});if(okId(res.id)){it.imgs.push(res.id);edList()}}
+    catch(err){setStat(err&&err.code==='unsupported_type'?'這種圖片格式不支援，請改用 JPG 或 PNG':err&&err.code==='too_large'?'圖片太大了，請換一張':'圖片上傳失敗，請再試一次',1);return}}
+   touch()}});
  el.addEventListener('click',e=>{const r=e.target.closest('.erow');if(!r)return;const i=+r.dataset.i;
-  if(e.target.closest('.del')){ED.plan.items.splice(i,1);edList();schedule(1)}
-  const rm=e.target.closest('.rm');if(rm){ED.plan.items[i].imgs.splice(+rm.dataset.k,1);edList();schedule(1)}});
+  if(e.target.closest('.del')){P().items.splice(i,1);edList();touch()}
+  const rm=e.target.closest('.rm');if(rm){P().items[i].imgs.splice(+rm.dataset.k,1);edList();touch()}});
 }
 function edList(){
- $('#dd').value=ED.d;$('#dl').textContent=(ED.d===today?'今天・':'')+label(ED.d);
- $('#el').innerHTML=(assets?'':`<p class="small" style="text-align:center">目前沒有登入：任務和圖片只存在這台裝置上，請讓 Ethan 用同一台來看。</p>`)+ED.plan.items.length?ED.plan.items.map((x,i)=>`<div class="erow" data-i="${i}"><div class="ertop"><select aria-label="科目">${Object.keys(SUB).map(k=>`<option value="${k}"${x.sub===k?' selected':''}>${SUB[k].ic} ${SUB[k].n}</option>`).join('')}</select><input value="${esc(x.name)}" placeholder="評量名稱" maxlength="80" aria-label="評量名稱"><button class="del" aria-label="刪除這項">🗑</button></div><div class="thumbs">${x.imgs.map((id,k)=>`<span class="th">${imgTag(id)}<button class="rm" data-k="${k}" aria-label="移除圖片">✕</button></span>`).join('')}<label class="addimg">📷<br>加圖片<input type="file" accept="image/*" multiple></label></div></div>`).join(''):`<p class="hint">這天還沒有任務，按「＋ 新增一項評量」開始排。</p>`;
- hydrate($('#el'));
+ $('#dd').value=cur;$('#dl').textContent=(cur===today?'今天・':'')+label(cur);
+ const items=P().items;
+ $('#el').innerHTML=(art?'':`<p class="small" style="text-align:center;color:var(--red)">⚠️ 這台裝置沒有登入，改了也存不了。請用家長登入的裝置編輯。</p>`)+(items.length?items.map((x,i)=>`<div class="erow" data-i="${i}"><div class="ertop"><select aria-label="科目">${Object.keys(SUB).map(k=>`<option value="${k}"${x.sub===k?' selected':''}>${SUB[k].ic} ${SUB[k].n}</option>`).join('')}</select><input value="${esc(x.name)}" placeholder="評量名稱，例如：國語習作 第5課" maxlength="80" aria-label="評量名稱"><button class="del" aria-label="刪除這項">🗑</button></div><div class="thumbs">${x.imgs.map((id,k)=>`<span class="th">${img(id)}<button class="rm" data-k="${k}" aria-label="移除圖片">✕</button></span>`).join('')}<label class="addimg">📷<br>加圖片<input type="file" accept="image/*" multiple></label></div></div>`).join(''):`<p class="hint">這天還沒有任務，按「＋ 新增一項評量」開始排。</p>`);
 }
-async function goDate(d){flush();ED.d=d;setStat('');$('#el').innerHTML='<p class="hint">讀取中…</p>';$('#dd').value=d;$('#dl').textContent=label(d);ED.plan=await loadPlan(d);if(!ED.plan.items.length)ED.plan.items=[{id:uid(),sub:'zh',name:'',imgs:[]},{id:uid(),sub:'en',name:'',imgs:[]}];if(ED.d===d)edList()}
-$('#edit').onclick=()=>{open('✏️ 編輯每日任務','#e0a100');onClose=flush;edShell();goDate(today)};
+function goDate(d){cur=d;edList()}
+let closeArmed=0;
+$('#edit').onclick=()=>{DRAFT=clone(DATA.plans);dirty=false;cur=today;open('✏️ 編輯每日任務','#e0a100');edShell();edList();
+ beforeClose=()=>{if(dirty&&Date.now()-closeArmed>4000){closeArmed=Date.now();setStat('還沒儲存喔！再按一次 ✕ 會放棄修改',1);return false}return true}};
 
 render();
+/* after a parent's update the page reloads: show what happened */
+try{const m=JSON.parse(sessionStorage.getItem('ethanMsg')||'null');sessionStorage.removeItem('ethanMsg');
+ if(m&&Date.now()-m.at<120000){$('#parent').open=true;unlock();
+  if(m.m==='stamp'){toast('已蓋章 ⭐ 大家都看得到了',4000);tone(1);burst();const el=document.querySelector(`.slot[data-k="${DATA.stamps.length-1}"]`);if(el){el.classList.add('pop');el.scrollIntoView({behavior:'smooth',block:'center'})}}
+  else toast(String(m.m||'已更新 ✓'),4000)}}catch(e){}
 }
 </script>
 </body>
