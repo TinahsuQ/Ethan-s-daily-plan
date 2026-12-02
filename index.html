@@ -370,7 +370,7 @@ function setStat(t,err){const e=$('#es');if(e){e.textContent=t;e.className='esta
 /* ---------- GitHub settings ---------- */
 $('#set').onclick=()=>{open('⚙️ GitHub 設定','#6b6480');
  mb.innerHTML=`<p class="small">要讓小朋友蓋章的平板，和家長的手機都要設定一次；只看不蓋的裝置不用。金鑰只存在這台裝置上；Ethan 和 Lona 兩個頁籤共用這把金鑰。</p>
- <div class="erow"><div class="ertop"><input id="go1" placeholder="帳號 (owner)" value="${esc(CFG.owner)}" aria-label="GitHub 帳號"></div><div class="ertop" style="margin-top:8px"><input id="go2" placeholder="Repo 名稱" value="${esc(CFG.repo)}" aria-label="Repo 名稱"></div><div class="ertop" style="margin-top:8px"><input id="go3" type="password" placeholder="貼上金鑰 github_pat_…" value="${esc(CFG.token)}" autocomplete="off" aria-label="金鑰"></div></div>
+ <div class="erow"><div class="ertop"><input id="go1" placeholder="帳號 (owner)" value="${esc(CFG.owner)}" aria-label="GitHub 帳號"></div><div class="ertop" style="margin-top:8px"><input id="go2" placeholder="Repo 名稱" value="${esc(CFG.repo)}" aria-label="Repo 名稱"></div><div class="ertop" style="margin-top:8px"><input id="go3" type="password" placeholder="貼上金鑰 github_pat_…" value="${esc(CFG.token)}" autocomplete="off" aria-label="金鑰"></div>${CFG.token?'<div class="in" style="padding:10px 0 0"><button class="btn o" id="gshow">👁 顯示金鑰</button><button class="btn o" id="gcopy">📋 複製金鑰</button></div>':''}</div>
  <div class="row"><button class="btn g" id="gsv">測試並儲存</button>${CFG.token?'<button class="btn o" id="gcl">清除這台的金鑰</button>':''}</div><p class="estat" id="es"></p>
  <details class="parent"><summary>📖 怎麼拿到金鑰？（約 2 分鐘）</summary><ol class="small" style="padding-left:1.3em;line-height:1.8">
  <li>在瀏覽器網址列輸入 <b>github.com/settings/personal-access-tokens/new</b></li>
@@ -385,6 +385,8 @@ $('#set').onclick=()=>{open('⚙️ GitHub 設定','#6b6480');
    if(!(j.permissions&&j.permissions.push)){CFG=prev;setStat('金鑰沒有寫入權限：請把 Contents 設成 Read and write',1);return}
    CFG.branch=j.default_branch||'main';saveCFG();setStat('設定成功 ✓ 這台裝置現在可以修改了');ghStatus()}
   catch(e){CFG=prev;setStat(e===401?'金鑰不對，請重新複製貼上':e===404?'找不到這個 repo，或金鑰沒有勾選它':'連不上 GitHub，請檢查網路',1)}};
+ if($('#gshow'))$('#gshow').onclick=()=>{const i=$('#go3'),h=i.type==='password';i.type=h?'text':'password';$('#gshow').textContent=h?'🙈 隱藏金鑰':'👁 顯示金鑰'};
+ if($('#gcopy'))$('#gcopy').onclick=async()=>{const v=$('#go3').value.trim();try{await navigator.clipboard.writeText(v);setStat('已複製 ✓ 可以貼到另一台平板了')}catch(e){const i=$('#go3');i.type='text';i.focus();i.select();setStat('請長按上面那串字，選「拷貝」',1)}};
  if($('#gcl'))$('#gcl').onclick=()=>{CFG.token='';saveCFG();setStat('已清除，這台裝置不能再修改');ghStatus()};
 };
 
