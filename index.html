@@ -3,135 +3,150 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Ethan 每日任務卡</title>
+<title>每日任務卡</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
-/* VOICE: cheerful toy-car stamp card for a first grader; parents set the work
-   IDEA: a road-trip stamp card: every finished worksheet drives the car toward the finish flag
-   PICTURE: sky, city skyline and a grey road with a car that moves as tasks are done
-   COLOUR and TYPE: sky blue, toy red, cobalt, sunny yellow, grass green; Noto Sans TC 900 bubbly titles, Fredoka numbers
-   LAYOUT: title + road → one panel per subject → stamp button → 30-stamp card → locked parent corner + editor sheet */
-:root{color-scheme:light;--ink:#1b2a4a;--red:#e8392f;--blue:#1f5fd6;--yel:#ffcf2e;--grn:#2fa84a;--paper:#fffdf6;--sub:#55627d}
+/* VOICE: cheerful stamp card for a primary-school child; parents set the work
+   IDEA: a toy-world stamp card: every finished task moves the little traveller toward the goal
+   PICTURE: a skyline or a street of toy houses, and a track the traveller moves along
+   COLOUR and TYPE: theme colours set per child below; Noto Sans TC 900 bubbly titles, Fredoka numbers
+   LAYOUT: title + track → one panel per subject → stamp button → 10-stamp card → locked parent corner + editor sheet */
+:root{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;color:var(--ink);font:17px/1.5 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip;min-height:100vh;
- background:linear-gradient(#6fc2ff 0,#bfe7ff 300px,#e6f6ff 520px,#eef9e6 100%);padding-bottom:env(safe-area-inset-bottom)}
+body{margin:0;color:var(--ink);font:17px/1.5 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip;min-height:100vh;background:var(--bg);padding-bottom:env(safe-area-inset-bottom)}
 button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,label:focus-within{outline:4px solid var(--yel);outline-offset:2px}
 .wrap{max-width:960px;margin:0 auto;padding:0 max(4vw,14px) 48px}
 .num{font-family:Fredoka,"Noto Sans TC",sans-serif}
 
-.hero{position:relative;padding:calc(14px + env(safe-area-inset-top)) 0 0}
+.tabs{position:sticky;top:0;z-index:40;display:flex;gap:10px;justify-content:center;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 2px 14px rgba(40,20,80,.10)}
+.tab{flex:1;max-width:240px;min-height:52px;border-radius:999px;border:3px solid var(--tc);background:#fff;color:var(--tc);font-weight:900;font-size:20px;display:flex;align-items:center;justify-content:center;gap:8px;font-family:Fredoka,"Noto Sans TC",sans-serif;transition:background .2s,color .2s}
+.tab span{font-size:24px}
+.tab[aria-selected=true]{background:var(--tc);color:#fff;box-shadow:0 4px 0 var(--tcD)}
+.hero{position:relative;padding:12px 0 0}
 #city{position:absolute;left:50%;transform:translateX(-50%);width:100vw;height:170px;top:40px;z-index:0;pointer-events:none}
 .top{position:relative;z-index:1;text-align:center}
 h1{margin:0;font-weight:900;font-size:clamp(46px,12.5vw,84px);line-height:1.05;letter-spacing:.04em;
- filter:drop-shadow(2px 0 0 #0f2a66) drop-shadow(-2px 0 0 #0f2a66) drop-shadow(0 2px 0 #0f2a66) drop-shadow(0 -2px 0 #0f2a66) drop-shadow(0 5px 0 #0f2a66)}
+ filter:drop-shadow(2px 0 0 var(--outline)) drop-shadow(-2px 0 0 var(--outline)) drop-shadow(0 2px 0 var(--outline)) drop-shadow(0 -2px 0 var(--outline)) drop-shadow(0 5px 0 var(--outline))}
 h1 span{color:var(--c);-webkit-text-stroke:.17em #fff;paint-order:stroke fill;display:inline-block}
 h1 span:nth-child(odd){transform:rotate(-4deg)}h1 span:nth-child(even){transform:rotate(3deg) translateY(4px)}
-.side{position:absolute;top:18px;font-size:clamp(38px,9vw,64px);filter:drop-shadow(0 4px 0 rgba(0,0,0,.15))}
-.side.l{left:0}.side.r{right:0;transform:scaleX(-1)}
-.ribbon{display:inline-flex;align-items:center;gap:8px;margin-top:12px;background:linear-gradient(#ffe680,#ffc928);border:4px solid #fff;border-radius:999px;padding:6px 22px;font-weight:900;font-size:clamp(18px,4.6vw,24px);box-shadow:0 4px 0 #d99a00}
-.date{margin:8px 0 0;font-weight:700;color:#0f2a66}
-.roadbox{position:relative;z-index:1;margin-top:16px}
-.rtxt{display:flex;justify-content:space-between;font-weight:900;color:#0f2a66;font-size:18px;padding:0 4px 4px}
-.road{position:relative;height:84px;background:#59626f;border:5px solid #fff;border-radius:20px;box-shadow:0 6px 0 rgba(15,42,102,.18);overflow:hidden}
-.road::before{content:"";position:absolute;left:12px;right:12px;top:50%;height:6px;margin-top:-3px;background:repeating-linear-gradient(90deg,#fff 0 26px,transparent 26px 48px);opacity:.85}
-.road::after{content:"";position:absolute;right:0;top:0;bottom:0;width:30px;background:repeating-conic-gradient(#111 0 25%,#fff 0 50%) 0 0/15px 15px}
-#car{position:absolute;top:10px;left:calc(6px + (100% - 104px) * var(--p,0));font-size:54px;line-height:1;transition:left 1s cubic-bezier(.3,1.4,.5,1);transform:scaleX(-1)}
-.ticks{position:absolute;inset:auto 40px 6px 30px;display:flex;justify-content:space-between}
-.ticks i{width:12px;height:12px;border-radius:50%;background:#7d8794;border:2px solid #fff}.ticks i.on{background:var(--yel)}
+.side{position:absolute;top:6px;font-size:clamp(38px,9vw,64px);filter:drop-shadow(0 4px 0 rgba(0,0,0,.15))}
+.side.l{left:0}.side.r{right:0}
+.ribbon{display:inline-flex;align-items:center;gap:8px;margin-top:12px;background:var(--rib);border:4px solid #fff;border-radius:999px;padding:6px 22px;font-weight:900;font-size:clamp(18px,4.6vw,24px);box-shadow:0 4px 0 var(--ribD);color:var(--ribInk)}
+.date{margin:12px 0 0}
+.date span{display:inline-block;background:#fff;color:var(--ink);font-weight:900;font-size:17px;padding:6px 18px;border-radius:999px;box-shadow:0 3px 0 rgba(40,20,80,.12)}
+.roadbox{position:relative;z-index:1;margin-top:14px;background:#fff;border-radius:26px;padding:10px 10px 12px;box-shadow:0 6px 0 rgba(40,20,80,.10)}
+.rtxt{display:flex;justify-content:space-between;align-items:center;font-weight:900;color:var(--ink);font-size:18px;padding:0 6px 8px}
+.rtxt .num{color:var(--red);font-size:22px}
+.road{position:relative;height:80px;background:var(--track);border-radius:18px;overflow:hidden}
+#mover{position:absolute;top:10px;left:calc(6px + (100% - 110px) * var(--p,0));font-size:54px;line-height:1;transition:left 1s cubic-bezier(.3,1.4,.5,1)}
+#goal{position:absolute;right:6px;top:12px;font-size:48px;line-height:1}
+.ticks{position:absolute;inset:auto 48px 6px 30px;display:flex;justify-content:space-between}
+.ticks i{width:12px;height:12px;border-radius:50%;background:var(--tick);border:2px solid #fff}.ticks i.on{background:var(--yel)}
+/* car theme */
+.t-car .road::before{content:"";position:absolute;left:12px;right:12px;top:50%;height:6px;margin-top:-3px;background:repeating-linear-gradient(90deg,#fff 0 26px,transparent 26px 48px);opacity:.85}
+.t-car .road::after{content:"";position:absolute;right:0;top:0;bottom:0;width:30px;background:repeating-conic-gradient(#111 0 25%,#fff 0 50%) 0 0/15px 15px}
+.t-car #mover{transform:scaleX(-1)}
+/* toy-brick house theme */
+.t-house .road{background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.55) 0 6px,rgba(0,0,0,.08) 6.5px 7.5px,transparent 8px) 0 0/22px 22px,var(--track)}
+.t-house .panel>h2::before{content:"";position:absolute;left:18px;right:18px;top:-11px;height:9px;background:radial-gradient(ellipse at 50% 100%,var(--c) 0 5px,transparent 5.5px) 0 0/16px 9px repeat-x}
 
-.panel{position:relative;background:var(--paper);border:6px solid var(--c);border-radius:28px;padding:50px 14px 16px;margin-top:46px;box-shadow:0 8px 0 rgba(15,42,102,.12)}
-.panel>h2{position:absolute;top:-28px;left:50%;transform:translateX(-50%);margin:0;background:var(--c);color:#fff;padding:4px 28px;border-radius:999px;font-size:clamp(24px,6vw,30px);font-weight:900;white-space:nowrap;border:4px solid #fff;box-shadow:0 4px 0 rgba(0,0,0,.15)}
-.tasks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px}
-.task{position:relative;border:3px dashed #f3c64a;background:#fff;border-radius:22px;padding:12px 14px;min-height:96px;display:flex;align-items:center;gap:14px;text-align:left;transition:transform .15s}
+.panel{position:relative;background:var(--paper);border:6px solid var(--c);border-radius:28px;padding:50px 14px 16px;margin-top:46px;box-shadow:0 8px 0 rgba(30,20,80,.10)}
+.panel>h2{position:absolute;top:-28px;left:50%;transform:translateX(-50%);margin:0;background:var(--c);color:#fff;padding:4px 26px;border-radius:999px;font-size:clamp(22px,5.8vw,28px);font-weight:900;white-space:nowrap;border:4px solid #fff;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.tasks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.task{position:relative;border:3px dashed var(--dash);background:#fff;border-radius:22px;padding:12px 14px;min-height:96px;display:flex;align-items:center;gap:14px;text-align:left;transition:transform .15s}
 .task:active{transform:scale(.97)}
 .task .ic{font-size:44px;line-height:1;flex:none;width:64px;height:64px;display:grid;place-items:center}
 .task .ic img{width:64px;height:64px;object-fit:cover;border-radius:12px;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.2)}
 .task .tx{display:flex;flex-direction:column}
 .task b{font-size:20px;font-weight:900;line-height:1.3;overflow-wrap:anywhere}
 .task small{font-size:15px;color:var(--sub)}
-.task.done{border:3px solid var(--grn);background:#ecfae8}
-.task.done::after{content:"✓ 完成";position:absolute;top:-12px;right:10px;background:var(--grn);color:#fff;border-radius:999px;padding:0 10px;font-size:14px;font-weight:900}
-.empty{text-align:center;padding:6px 6px 4px}
-.empty .big{font-size:72px}
-.empty p{font-weight:900;font-size:20px;margin:6px 0}
+.task.done{border:3px solid var(--grn);background:var(--doneBg)}
+.task.done::after{content:attr(data-badge);position:absolute;top:-12px;right:10px;background:var(--grn);color:#fff;border-radius:999px;padding:0 10px;font-size:14px;font-weight:900}
+.empty{display:flex;align-items:center;justify-content:center;gap:12px;padding:0 6px;text-align:left}
+.empty .big{font-size:40px;flex:none}
+.empty p{font-weight:900;font-size:18px;margin:0}
 .empty small{color:var(--sub);font-weight:700;font-size:16px}
 
-.go{display:block;margin:30px auto 0;min-height:68px;padding:0 34px;border-radius:999px;border:5px solid #fff;font-weight:900;font-size:clamp(20px,5.4vw,26px);background:#c8d2e2;color:#58657e;box-shadow:0 6px 0 rgba(0,0,0,.12)}
-.go.ready{background:linear-gradient(#ffe36b,#ffbf1f);color:var(--ink);box-shadow:0 6px 0 #d99a00;animation:bob 1.2s ease-in-out infinite}
-.go.did{background:var(--grn);color:#fff;box-shadow:0 6px 0 #1e7a33}
-.slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(6px,2.2vw,16px)}
-.slot{position:relative;aspect-ratio:1;border-radius:50%;border:clamp(3px,.8vw,5px) solid #4b8ef0;background:#fff;display:grid;place-items:center;box-shadow:inset 0 -4px 0 #e3eefc}
-.slot .n{position:absolute;top:9%;left:14%;font:700 clamp(12px,3.2vw,19px)/1 Fredoka,sans-serif;color:#173a8a}
-.slot .st{font-size:clamp(22px,6.6vw,44px);color:#d5e4fb;line-height:1}
-.slot.on{border-color:var(--red);background:radial-gradient(#fff 50%,#ffe4df);box-shadow:inset 0 -4px 0 #ffd2cb}
+.go{display:block;margin:30px auto 0;min-height:68px;padding:0 30px;border-radius:999px;border:5px solid #fff;font-weight:900;font-size:clamp(19px,5.2vw,25px);background:#d4cfe0;color:#5f5874;box-shadow:0 6px 0 rgba(0,0,0,.12)}
+.go.ready{background:linear-gradient(#ffe36b,#ffbf1f);color:#3a2a00;box-shadow:0 6px 0 #d99a00;animation:bob 1.2s ease-in-out infinite}
+.go.did{background:var(--grn);color:#fff;box-shadow:0 6px 0 var(--grnD)}
+.slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:34px clamp(8px,2.6vw,20px);max-width:680px;margin:0 auto 26px}
+.slot{position:relative;aspect-ratio:1;border-radius:50%;border:clamp(3px,.8vw,5px) solid var(--slotB);background:#fff;display:grid;place-items:center;box-shadow:inset 0 -4px 0 var(--slotIn)}
+.slot .n{position:absolute;top:8%;left:12%;font:700 clamp(13px,3.4vw,20px)/1 Fredoka,sans-serif;color:var(--deep)}
+.slot .st{font-size:clamp(26px,7.4vw,52px);color:var(--slotEmpty);line-height:1}
+.slot.on{border-color:var(--red);background:radial-gradient(#fff 50%,var(--onBg));box-shadow:inset 0 -4px 0 var(--onIn)}
 .slot.on .st{transform:rotate(-12deg);filter:drop-shadow(0 2px 0 rgba(0,0,0,.15))}
-.slot .d{position:absolute;bottom:6%;left:0;right:0;text-align:center;font:700 clamp(10px,2.4vw,13px)/1 Fredoka,sans-serif;color:var(--red)}
+.slot .d{position:absolute;top:calc(100% + 5px);left:50%;transform:translateX(-50%);text-align:center;font:700 clamp(13px,3.4vw,17px)/1.3 Fredoka,sans-serif;color:#fff;background:var(--red);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.slot .d i{font-style:normal;font-size:.8em;color:var(--yel);margin-left:2px}
 .slot.next{border-style:dashed;border-color:var(--yel);animation:pulse 1s ease-in-out infinite}
 .slot.pop .st{animation:stamp .5s cubic-bezier(.2,1.6,.4,1)}
-.prize{display:flex;align-items:center;gap:14px;margin-top:18px;background:#fff6cf;border:3px dashed #f0b400;border-radius:22px;padding:12px 16px}
+.prize{display:flex;align-items:center;gap:14px;margin-top:20px;background:var(--prizeBg);border:3px dashed var(--prizeB);border-radius:22px;padding:12px 16px}
 .prize .tr{font-size:56px}
 .prize p{margin:0;font-weight:900;font-size:clamp(19px,5vw,24px);line-height:1.35}
 .prize p b{color:var(--red);font:700 1.5em/1 Fredoka,sans-serif}
 .prize small{display:block;font-size:15px;color:var(--sub);font-weight:700}
 
-.parent{margin-top:28px;background:rgba(255,255,255,.75);border-radius:18px;padding:4px 14px}
+.parent{margin-top:28px;background:rgba(255,255,255,.78);border-radius:18px;padding:4px 14px}
 .parent summary{min-height:48px;display:flex;align-items:center;font-weight:700;color:var(--sub);cursor:pointer}
 .in{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:6px 0 14px}
-.parent input{width:110px;min-height:48px;font-size:18px;border-radius:12px;border:2px solid #b9c6dc;padding:0 12px}
+.parent input{width:110px;min-height:48px;font-size:18px;border-radius:12px;border:2px solid #c9c2da;padding:0 12px}
+.parent input[type=date]{width:auto;font-size:16px;background:#fff}
 .small{font-size:14px;color:var(--sub);margin:0 0 12px}
 
-.btn{min-height:52px;padding:0 20px;border-radius:999px;border:0;font-weight:900;font-size:18px;background:var(--blue);color:#fff;box-shadow:0 4px 0 #0f3d99}
-.btn.g{background:var(--grn);box-shadow:0 4px 0 #1e7a33}
-.btn.y{background:var(--yel);color:var(--ink);box-shadow:0 4px 0 #d99a00}
-.btn.r{background:var(--red);box-shadow:0 4px 0 #a8221a}
+.btn{min-height:52px;padding:0 20px;border-radius:999px;border:0;font-weight:900;font-size:18px;background:var(--blue);color:#fff;box-shadow:0 4px 0 var(--blueD)}
+.btn.g{background:var(--grn);box-shadow:0 4px 0 var(--grnD)}
+.btn.y{background:var(--yel);color:#3a2a00;box-shadow:0 4px 0 #d99a00}
+.btn.r{background:var(--red);box-shadow:0 4px 0 var(--redD)}
 .btn.o{background:#fff;color:var(--blue);border:3px solid var(--blue);box-shadow:none}
 .btn:active{transform:translateY(2px)}
+.btn:disabled{opacity:.55}
 .row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:16px 0 4px}
 
-.sheet{position:fixed;inset:0;background:rgba(10,30,70,.5);display:none;align-items:flex-end;justify-content:center;z-index:50}
+.sheet{position:fixed;inset:0;background:rgba(30,20,60,.5);display:none;align-items:flex-end;justify-content:center;z-index:50}
 .sheet.open{display:flex}
 .box{background:var(--paper);width:min(760px,100%);max-height:96vh;overflow:auto;border-radius:28px 28px 0 0;border-top:8px solid var(--c,var(--blue));padding:14px 18px calc(26px + env(safe-area-inset-bottom))}
 @media(min-width:700px){.sheet{align-items:center}.box{border-radius:28px;border:8px solid var(--c,var(--blue))}}
 .bh{display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:-14px;background:var(--paper);padding:6px 0;z-index:2}
 .bh h3{margin:0;font-size:22px;font-weight:900}
-.x{width:52px;height:52px;border-radius:50%;border:0;background:#eef2f8;font-size:24px;font-weight:900;flex:none}
+.x{width:52px;height:52px;border-radius:50%;border:0;background:#f0edf6;font-size:24px;font-weight:900;flex:none}
 .hint{text-align:center;font-weight:700;color:var(--sub);margin:8px 0;font-size:17px}
 .word{font-size:clamp(28px,7.5vw,40px);font-weight:900;text-align:center;line-height:1.25;margin:8px 0;overflow-wrap:anywhere}
 .pics{overflow:auto;-webkit-overflow-scrolling:touch}
-.pics img{display:block;width:100%;border-radius:14px;border:3px solid #dde5f2;margin-top:10px;background:#fff;cursor:zoom-in}
+.pics img{display:block;width:100%;border-radius:14px;border:3px solid #e4dff0;margin-top:10px;background:#fff;cursor:zoom-in}
 .pics img.z{width:220%;max-width:none;cursor:zoom-out}
+.score{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:14px}
+.score input{width:130px;min-height:64px;font:700 34px Fredoka,sans-serif;text-align:center;border-radius:16px;border:3px solid var(--blue)}
+.score span{font-weight:900;font-size:22px}
+.msg{text-align:center;font-weight:900;color:var(--red);min-height:1.5em;margin:10px 0 0;font-size:19px}
 .done{text-align:center;padding:10px 0}
 .done .big{font-size:96px;line-height:1.1}
 .done h4{font-size:30px;margin:6px 0;font-weight:900}
 .done p{font-size:19px;font-weight:700;color:var(--sub);margin:0 0 18px}
 
-/* editor */
 .dbar{display:flex;gap:8px;align-items:center;justify-content:center;margin:6px 0 4px}
-.dbar input{min-height:50px;font-size:17px;border-radius:12px;border:2px solid #b9c6dc;padding:0 10px;background:#fff}
+.dbar input{min-height:50px;font-size:17px;border-radius:12px;border:2px solid #c9c2da;padding:0 10px;background:#fff}
 .dlab{text-align:center;font-weight:900;color:var(--blue);margin:2px 0 6px}
-.erow{background:#fff;border:3px solid #e3e9f3;border-radius:18px;padding:10px;margin-top:10px}
+.erow{background:#fff;border:3px solid #ece7f4;border-radius:18px;padding:10px;margin-top:10px}
 .ertop{display:flex;gap:8px;align-items:center}
-.ertop select,.ertop input{min-height:50px;font-size:16px;border-radius:12px;border:2px solid #b9c6dc;padding:0 10px;background:#fff;font-family:inherit}
-.ertop select{flex:none;width:96px}
+.ertop select,.ertop input{min-height:50px;font-size:16px;border-radius:12px;border:2px solid #c9c2da;padding:0 10px;background:#fff;font-family:inherit}
+.ertop select{flex:none;width:118px}
 .ertop input{flex:1}
 .del{width:50px;height:50px;border-radius:12px;border:0;background:#ffeceb;font-size:22px;flex:none}
 .thumbs{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}
 .th{position:relative;width:80px;height:80px}
-.th img{width:100%;height:100%;object-fit:cover;border-radius:10px;border:2px solid #dde5f2}
+.th img{width:100%;height:100%;object-fit:cover;border-radius:10px;border:2px solid #e4dff0}
 .th button{position:absolute;top:-10px;right:-10px;width:32px;height:32px;border-radius:50%;border:3px solid #fff;background:var(--red);color:#fff;font-weight:900;font-size:14px;padding:0}
-.addimg{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:80px;height:80px;border:3px dashed #9cbcf2;border-radius:10px;font-size:13px;font-weight:700;color:var(--blue);text-align:center;cursor:pointer;line-height:1.3}
+.addimg{position:relative;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:80px;height:80px;border:3px dashed var(--blue);border-radius:10px;font-size:13px;font-weight:700;color:var(--blue);text-align:center;cursor:pointer;line-height:1.3}
 .addimg input{position:absolute;opacity:0;width:1px;height:1px}
-.addimg.off{color:#9aa6ba;border-color:#d3dae6;cursor:not-allowed}
 .estat{text-align:center;font-weight:700;color:var(--grn);min-height:1.5em;margin:10px 0 0}
 .estat.err{color:var(--red)}
 
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;background:#1b2a4a;color:#fff;font-weight:700;padding:12px 20px;border-radius:999px;z-index:90;max-width:calc(100% - 32px);text-align:center;transition:.25s;pointer-events:none}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;background:#2c2140;color:#fff;font-weight:700;padding:12px 20px;border-radius:999px;z-index:90;max-width:calc(100% - 32px);text-align:center;transition:.25s;pointer-events:none}
 .toast.on{opacity:1;transform:translate(-50%,0)}
-.btn:disabled{opacity:.55}
 .fx{position:fixed;z-index:80;pointer-events:none;font-size:34px;animation:fly 1.3s ease-out forwards}
 @keyframes bob{50%{transform:translateY(-4px)}}
 @keyframes pulse{50%{transform:scale(1.06)}}
@@ -139,20 +154,25 @@ h1 span:nth-child(odd){transform:rotate(-4deg)}h1 span:nth-child(even){transform
 @keyframes fly{0%{transform:translate(0,0) scale(.4);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.2) rotate(200deg);opacity:0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<style id="tv"></style>
 </head>
-<body>
+<body class="t-car">
+<nav class="tabs" role="tablist" aria-label="選擇小朋友">
+ <button class="tab" role="tab" data-k="ethan" style="--tc:#1f5fd6;--tcD:#0f3d99"><span aria-hidden="true">🚗</span>Ethan</button>
+ <button class="tab" role="tab" data-k="lona" style="--tc:#c42a78;--tcD:#8f1c57"><span aria-hidden="true">🏠</span>Lona</button>
+</nav>
 <div class="wrap">
  <header class="hero">
   <svg id="city" viewBox="0 0 1200 170" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
   <div class="top">
-   <span class="side l" aria-hidden="true">🚒</span><span class="side r" aria-hidden="true">🚓</span>
-   <h1 aria-label="每日任務卡"><span style="--c:#1f5fd6">每</span><span style="--c:#e8392f">日</span><span style="--c:#2fa84a">任</span><span style="--c:#1f5fd6">務</span><span style="--c:#e8392f">卡</span></h1>
-   <div class="ribbon">⭐ <span>Ethan 侯學一 · 小一</span> ⭐</div>
-   <p class="date" id="date"></p>
+   <span id="sides"></span>
+   <h1 aria-label="每日任務卡" id="h1"></h1>
+   <div class="ribbon" id="rib"></div>
+   <p class="date"><span id="date"></span></p>
   </div>
   <div class="roadbox">
-   <div class="rtxt"><span>🚦 出發</span><span>今天完成 <span id="cnt" class="num">0 / 0</span></span></div>
-   <div class="road"><div class="ticks" id="ticks"></div><span id="car" aria-hidden="true">🚗</span></div>
+   <div class="rtxt"><span id="start"></span><span>今天完成 <span id="cnt" class="num">0 / 0</span></span></div>
+   <div class="road"><div class="ticks" id="ticks"></div><span id="goal" aria-hidden="true"></span><span id="mover" aria-hidden="true"></span></div>
   </div>
  </header>
 
@@ -163,7 +183,7 @@ h1 span:nth-child(odd){transform:rotate(-4deg)}h1 span:nth-child(even){transform
  <section class="panel" id="card" style="--c:var(--grn)">
   <h2>⭐ 集點卡</h2>
   <div class="slots" id="slots"></div>
-  <div class="prize"><span class="tr" aria-hidden="true">🏆</span><p>集滿 <b>30</b> 個點數<br>可換小禮物喔！<small id="have"></small></p></div>
+  <div class="prize"><span class="tr" aria-hidden="true">🎁</span><p>集滿 <b id="goalN">10</b> 個點數<br>可換一個小禮物喔！<small id="have"></small></p></div>
  </section>
 
  <details class="parent" id="parent">
@@ -172,7 +192,9 @@ h1 span:nth-child(odd){transform:rotate(-4deg)}h1 span:nth-child(even){transform
   <div id="pc" hidden>
    <p class="small" id="ghs"></p>
    <div class="in"><button class="btn y" id="edit">✏️ 編輯每日任務</button><button class="btn g" id="stampBtn">⭐ 幫今天蓋章</button></div>
-   <div class="in"><button class="btn o" id="p1">補一點 +1</button><button class="btn o" id="m1">扣一點 −1</button><button class="btn o" id="rt">這台的勾選重來</button><button class="btn r" id="nc">換一張新卡</button></div>
+   <p class="small" style="margin:0">補蓋別天的章（會印上那天的日期）：</p>
+   <div class="in"><input type="date" id="bd" aria-label="補蓋日期"><button class="btn o" id="p1">補蓋這天</button><button class="btn o" id="m1">扣掉最後一點</button></div>
+   <div class="in"><button class="btn o" id="rt">這台的勾選重來</button><button class="btn r" id="nc">🎁 換完禮物，開新卡</button></div>
    <div class="in"><button class="btn o" id="set">⚙️ GitHub 設定</button></div>
   </div>
  </details>
@@ -184,6 +206,9 @@ h1 span:nth-child(odd){transform:rotate(-4deg)}h1 span:nth-child(even){transform
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
+const KIDS={"ethan": {"key": "ethan", "short": "Ethan", "file": "data.json", "goal": 10, "theme": "car", "vars": "--bg:linear-gradient(#6fc2ff 0,#bfe7ff 300px,#e6f6ff 520px,#eef9e6 100%);--ink:#1b2a4a;--deep:#0f2a66;--outline:#0f2a66;--red:#d9302a;--redD:#a8221a;--blue:#1f5fd6;--blueD:#0f3d99;--yel:#ffcf2e;--grn:#23913c;--grnD:#17692a;--paper:#fffdf6;--sub:#4b5873;--rib:linear-gradient(#ffe680,#ffc928);--ribD:#d99a00;--ribInk:#1b2a4a;--track:#59626f;--tick:#7d8794;--dash:#f3c64a;--doneBg:#ecfae8;--slotB:#4b8ef0;--slotIn:#e3eefc;--slotEmpty:#d5e4fb;--onBg:#ffe4df;--onIn:#ffd2cb;--prizeBg:#fff6cf;--prizeB:#f0b400", "h1": ["#1f5fd6", "#e8392f", "#2fa84a", "#1f5fd6", "#e8392f"], "ribbon": "⭐ Ethan 侯學一 · 小一 ⭐", "start": "🚦 出發", "sides": ["🚒", "🚓"], "flipR": true, "mover": "🚗", "goalEmoji": "", "emptyEmoji": "🚧", "subs": ["zh", "en", "ma", "zw"], "show": ["zh", "en", "ma", "zw"], "stamps": ["🚗", "🚒", "🚓", "🚌", "🚄", "🚚", "🚑", "🏎️", "🚜", "🚙"], "fx": ["⭐", "🎉", "✨", "🚗", "🌟", "🏁"], "cheer": "Ethan 真的太棒了！", "step": "小車又往終點前進了 🚗💨", "col": {"zh": "#d9302a", "en": "#1f5fd6", "ma": "#23913c", "sc": "#7a3ff0", "zw": "#cc5510", "ds": "#6a3fc4", "sun": "#0a7f8f", "ot": "#a87600"}}, "lona": {"key": "lona", "short": "Lona", "file": "lona.json", "goal": 10, "theme": "house", "vars": "--bg:linear-gradient(#ffd3ea 0,#f3e1ff 320px,#fff4fb 560px,#e6fbf4 100%);--ink:#3b2257;--deep:#5a2d82;--outline:#6a2c8f;--red:#c42a78;--redD:#8f1c57;--blue:#6b3df0;--blueD:#4a26b8;--yel:#ffc84a;--grn:#0d8a7f;--grnD:#08615a;--paper:#fffaff;--sub:#5e4a77;--rib:linear-gradient(#ffd6ec,#ff9fd0);--ribD:#d9579a;--ribInk:#4a1f63;--track:#ffc2e2;--tick:#e79cc6;--dash:#f6a8d2;--doneBg:#e5fbf7;--slotB:#b48aff;--slotIn:#f1e8ff;--slotEmpty:#e2d2ff;--onBg:#ffe0f0;--onIn:#ffc9e5;--prizeBg:#fff0f8;--prizeB:#f27ab8", "h1": ["#e2378b", "#7c4dff", "#14b3a5", "#ff8a3d", "#e2378b"], "ribbon": "💖 Lona · 三年級 💖", "start": "🌷 出門", "sides": ["🏠", "🧁"], "flipR": false, "mover": "👧", "goalEmoji": "🏠", "emptyEmoji": "🧱", "subs": ["xk", "zw", "ds", "sun", "ot"], "alias": {"sc": "xk", "zh": "xk", "en": "xk", "ma": "xk"}, "show": ["xk", "zw", "ds", "sun"], "stamps": ["🏠", "🌸", "🧁", "🎀", "💖", "🦄", "🌈", "🐱", "🎨", "🍰"], "fx": ["💖", "🌸", "✨", "🎀", "⭐", "🧁"], "cheer": "Lona 真的太厲害了！", "step": "又往娃娃屋走近一步了 🏠✨", "col": {"xk": "#c42a78", "zw": "#0d8a7f", "ds": "#6b3df0", "sun": "#1f78c4", "ot": "#a87600"}}};
+</script>
+<script>
 {
 const $=s=>document.querySelector(s);
 const p2=n=>String(n).padStart(2,'0');
@@ -194,119 +219,159 @@ const label=s=>{const[y,m,d]=s.split('-').map(Number);const dt=new Date(y,m-1,d)
 const today=fmt(new Date());
 $('#date').textContent=label(today);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const okImg=i=>typeof i==='string'&&/^images\/[A-Za-z0-9_-]{6,64}\.(jpg|png|webp|gif)$/.test(i);
+const okImg=i=>typeof i==='string'&&/^images\/[A-Za-z0-9_-]{6,80}\.(jpg|png|webp|gif)$/.test(i);
 const isDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(s);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const uid=()=>Math.random().toString(36).slice(2,10);
-const SUB={zh:{n:'國語',ic:'📕',c:'var(--red)'},en:{n:'英文',ic:'📘',c:'var(--blue)'},ma:{n:'數學',ic:'📗',c:'var(--grn)'},ot:{n:'其他',ic:'📒',c:'#e0a100'}};
-const VE=['🚗','🚒','🚓','🚌','🚄','🚚','🚑','🏎️','🚜','🚙'];
+let K=null;const GOAL=10;
+const ALL={
+ xk:{n:'學科',t:'📚 學科任務',ic:'📚'},
+ zh:{n:'國語',t:'📕 國語任務',ic:'📕'},
+ en:{n:'英文',t:'📘 英文任務',ic:'📘'},
+ ma:{n:'數學',t:'📗 數學任務',ic:'📗'},
+ sc:{n:'成績達標',t:'💯 成績達標 95+',ic:'💯',score:1},
+ zw:{n:'作文',t:'✍️ 作文',ic:'✍️'},
+ ds:{n:'讀書心得',t:'📖 讀書心得',ic:'📖'},
+ sun:{n:'主日學',t:'⛪ 主日學',ic:'⛪'},
+ ot:{n:'其他',t:'📒 其他任務',ic:'📒'}};
+let SUB={};
+const subOf=v=>SUB[v]?v:(K.alias&&K.alias[v]&&SUB[K.alias[v]]?K.alias[v]:(SUB.ot?'ot':K.subs[0]));
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const lsDel=k=>{try{localStorage.removeItem(k)}catch(e){}};
-const norm=d=>({items:(d&&Array.isArray(d.items)?d.items:[]).filter(x=>x&&typeof x.id==='string').map(x=>({id:String(x.id).slice(0,20),sub:SUB[x.sub]?x.sub:'ot',name:String(x.name||'').slice(0,80),imgs:Array.isArray(x.imgs)?x.imgs.filter(okImg).slice(0,12):[]}))});
-function normData(d){const o={plans:{},stamps:[],t:0};if(!d||typeof d!=='object')return o;
+const KEY=n=>K.key+n;
+const norm=d=>({items:(d&&Array.isArray(d.items)?d.items:[]).filter(x=>x&&typeof x.id==='string').map(x=>({id:String(x.id).slice(0,20),sub:subOf(x.sub),name:String(x.name||'').slice(0,80),imgs:Array.isArray(x.imgs)?x.imgs.filter(okImg).slice(0,12):[]}))});
+function normData(d){const o={plans:{},stamps:[],gifts:0,t:0};if(!d||typeof d!=='object')return o;
  if(d.plans&&typeof d.plans==='object')for(const k of Object.keys(d.plans))if(isDate(k))o.plans[k]=norm(d.plans[k]);
- if(Array.isArray(d.stamps))o.stamps=d.stamps.filter(s=>typeof s==='string').slice(0,30);o.t=+d.t||0;return o}
+ if(Array.isArray(d.stamps))o.stamps=d.stamps.filter(s=>typeof s==='string').slice(0,GOAL);o.gifts=Math.max(0,+d.gifts||0);o.t=+d.t||0;return o}
+const stampDate=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s);return m?{m:+m[2],d:+m[3],w:WK[new Date(+m[1],+m[2]-1,+m[3]).getDay()],extra:s.endsWith('+')}:null};
 
-/* ---------- GitHub config ---------- */
-const guess=(()=>{const h=location.hostname,m=/^([^.]+)\.github\.io$/i.exec(h);const seg=location.pathname.split('/').filter(Boolean)[0]||'';return{owner:m?m[1]:'',repo:m?(seg&&!seg.includes('.')?seg:m[1]+'.github.io'):''}})();
-let CFG=Object.assign({owner:guess.owner,repo:guess.repo,branch:'',token:''},lsGet('ethanGH')||{});
+/* ---------- GitHub config (shared by every child's page on this site) ---------- */
+const guess=(()=>{const m=/^([^.]+)\.github\.io$/i.exec(location.hostname);const seg=location.pathname.split('/').filter(Boolean)[0]||'';return{owner:m?m[1]:'',repo:m?(seg&&!seg.includes('.')?seg:m[1]+'.github.io'):''}})();
+let CFG=Object.assign({owner:guess.owner,repo:guess.repo,branch:'',token:''},lsGet('ethanGH')||{},lsGet('kidsGH')||{});
+const saveCFG=()=>{lsSet('kidsGH',CFG);lsSet('ethanGH',CFG)};
 const API=()=>`https://api.github.com/repos/${encodeURIComponent(CFG.owner)}/${encodeURIComponent(CFG.repo)}`;
 const hdr=()=>({Accept:'application/vnd.github+json',Authorization:'Bearer '+CFG.token,'X-GitHub-Api-Version':'2022-11-28'});
 const rawUrl=p=>CFG.owner&&CFG.repo&&CFG.branch?`https://raw.githubusercontent.com/${CFG.owner}/${CFG.repo}/${CFG.branch}/${p}`:'';
 const b64text=s=>{const b=new TextEncoder().encode(s);let r='';for(let i=0;i<b.length;i+=0x8000)r+=String.fromCharCode(...b.subarray(i,i+0x8000));return btoa(r)};
 const unb64=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
 const blob64=b=>new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(String(f.result).split(',')[1]);f.onerror=rej;f.readAsDataURL(b)});
-async function ghBranch(){if(CFG.branch)return CFG.branch;const r=await fetch(API(),{headers:CFG.token?hdr():{}});if(!r.ok)throw new Error('repo '+r.status);const j=await r.json();CFG.branch=j.default_branch||'main';lsSet('ethanGH',CFG);return CFG.branch}
-async function ghGet(path){const br=await ghBranch();const r=await fetch(`${API()}/contents/${path}?ref=${encodeURIComponent(br)}&t=${Date.now()}`,{headers:hdr(),cache:'no-store'});if(r.status===404)return null;if(!r.ok)throw new Error('get '+r.status);return r.json()}
+async function ghBranch(){if(CFG.branch)return CFG.branch;const r=await fetch(API(),{headers:CFG.token?hdr():{}});if(!r.ok)throw new Error('repo '+r.status);const j=await r.json();CFG.branch=j.default_branch||'main';saveCFG();return CFG.branch}
+async function ghGet(path){const br=await ghBranch();const r=await fetch(`${API()}/contents/${path}?ref=${encodeURIComponent(br)}&t=${Date.now()}`,{headers:hdr(),cache:'no-store'});if(r.status===404)return null;if(!r.ok){const e=new Error('get '+r.status);e.status=r.status;throw e}return r.json()}
 async function ghPut(path,b64,msg,sha){const br=await ghBranch();const body={message:msg,content:b64,branch:br};if(sha)body.sha=sha;
  const r=await fetch(`${API()}/contents/${path}`,{method:'PUT',headers:{...hdr(),'Content-Type':'application/json'},body:JSON.stringify(body)});
  if(!r.ok){const e=new Error('put '+r.status);e.status=r.status;throw e}return r.json()}
 const canEdit=()=>!!(CFG.token&&CFG.owner&&CFG.repo);
 function ghStatus(){$('#ghs').innerHTML=canEdit()?`✅ 這台裝置可以修改（存到 GitHub：${esc(CFG.owner)}/${esc(CFG.repo)}）。存檔後約 1 分鐘，所有手機、平板都會更新。`:`⚠️ 這台裝置還不能修改。請先按下面的「⚙️ GitHub 設定」貼上金鑰（只要設定一次）。`}
 
-/* ---------- shared data (data.json in the repo) ---------- */
-let DATA=normData(lsGet('ethanCache'));
+/* ---------- shared data file in the repo ---------- */
+let DATA=normData(null),busy=false;
+let editing=false;
 async function load(){
- try{const r=await fetch('data.json?t='+Date.now(),{cache:'no-store'});
-  let remote=r.ok?normData(await r.json()):(r.status===404?normData(null):null);if(!remote)return;
-  const pend=lsGet('ethanPending');if(pend&&pend.t>remote.t&&Date.now()-pend.t<600000)remote=normData(pend.data);else lsDel('ethanPending');
-  if(remote.t!==DATA.t||!lsGet('ethanCache')){DATA=remote;lsSet('ethanCache',DATA);if(!editing)render()}
+ const k=K;
+ try{const r=await fetch(k.file+'?t='+Date.now(),{cache:'no-store'});
+  const j=r.ok?await r.json():null;if(K!==k)return;
+  let remote=r.ok?normData(j):(r.status===404?normData(null):null);if(!remote)return;
+  const pend=lsGet(KEY('Pending'));if(pend&&pend.t>remote.t&&Date.now()-pend.t<600000)remote=normData(pend.data);else lsDel(KEY('Pending'));
+  if(remote.t!==DATA.t||!lsGet(KEY('Cache'))){DATA=remote;lsSet(KEY('Cache'),DATA);if(!editing)render()}
  }catch(e){}
 }
 async function commit(mut,msg){
  if(!canEdit()){toast('這台裝置還不能修改，請先到家長區做「GitHub 設定」',5000);return false}
- toast('儲存中…',30000);
+ toast('儲存中…',30000);busy=true;
  try{
-  const f=await ghGet('data.json');const base=f?normData(JSON.parse(unb64(f.content))):normData(null);
+  const f=await ghGet(K.file);const base=f?normData(JSON.parse(unb64(f.content))):normData(null);
   const next=clone(base);mut(next);next.t=Date.now();
   const old=addDays(today,-14);for(const k of Object.keys(next.plans)){const p=norm(next.plans[k]);p.items=p.items.filter(x=>x.name.trim()||x.imgs.length);if(k<old||!p.items.length)delete next.plans[k];else next.plans[k]=p}
-  next.stamps=next.stamps.slice(0,30);
-  await ghPut('data.json',b64text(JSON.stringify(next,null,1)),`${msg}（${today}）`,f&&f.sha);
-  DATA=next;lsSet('ethanCache',DATA);lsSet('ethanPending',{t:next.t,data:next});render();
-  toast(msg+' ✓ 約 1 分鐘後其他裝置會更新',4500);return true;
- }catch(e){const s=e&&e.status;
+  next.stamps=next.stamps.slice(0,GOAL);
+  await ghPut(K.file,b64text(JSON.stringify(next,null,1)),`${K.short}：${msg}（${today}）`,f&&f.sha);
+  DATA=next;lsSet(KEY('Cache'),DATA);lsSet(KEY('Pending'),{t:next.t,data:next});render();
+  toast(msg+' ✓ 約 1 分鐘後其他裝置會更新',4500);busy=false;return true;
+ }catch(e){busy=false;const s=e&&e.status;
   toast(s===401?'金鑰不對或過期了，請到「GitHub 設定」重新貼上':s===403||s===404?'金鑰沒有這個 repo 的寫入權限，請檢查設定':s===409||s===422?'剛好有人同時在改，請再按一次':'儲存失敗，請檢查網路後再試一次',6000);return false}
 }
 
 /* ---------- fx ---------- */
 function toast(t,ms){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),ms||3200)}
 let ac;function tone(ok){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const t0=ac.currentTime;(ok?[660,880,1320]:[300,220]).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=t0+i*.1;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.28);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.3)})}catch(e){}}
-function burst(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const em=['⭐','🎉','✨','🚗','🌟','🏁'];for(let i=0;i<18;i++){const s=document.createElement('span');s.className='fx';s.textContent=em[i%em.length];s.style.left=(innerWidth/2)+'px';s.style.top=(innerHeight/2)+'px';const a=Math.random()*Math.PI*2,r=120+Math.random()*200;s.style.setProperty('--dx',Math.cos(a)*r+'px');s.style.setProperty('--dy',Math.sin(a)*r+'px');document.body.appendChild(s);setTimeout(()=>s.remove(),1400)}}
+function burst(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const em=K.fx;for(let i=0;i<18;i++){const s=document.createElement('span');s.className='fx';s.textContent=em[i%em.length];s.style.left=(innerWidth/2)+'px';s.style.top=(innerHeight/2)+'px';const a=Math.random()*Math.PI*2,r=120+Math.random()*200;s.style.setProperty('--dx',Math.cos(a)*r+'px');s.style.setProperty('--dy',Math.sin(a)*r+'px');document.body.appendChild(s);setTimeout(()=>s.remove(),1400)}}
 
-const city=[];for(let i=0;i<30;i++){const w=30+((i*37)%40),h=50+((i*53)%90),x=i*42-10;city.push(`<rect x="${x}" y="${170-h}" width="${w}" height="${h}" rx="4" fill="${i%3?'#a9d8ff':'#8cc8f7'}"/>`);for(let y=170-h+10;y<160;y+=16)city.push(`<rect x="${x+8}" y="${y}" width="6" height="7" fill="#e6f5ff"/><rect x="${x+w-14}" y="${y}" width="6" height="7" fill="#e6f5ff"/>`)}
-for(let i=0;i<20;i++)city.push(`<circle cx="${i*64+20}" cy="166" r="${16+(i*7)%10}" fill="${i%2?'#59c36a':'#3fae55'}"/>`);
-$('#city').innerHTML=city.join('');
+/* ---------- backdrop ---------- */
+function drawCity(){const city=[];
+if(K.theme==='house'){
+ const pal=[['#ffb3d6','#ff6fae'],['#d9c4ff','#9b6bff'],['#b8f0e6','#25bfb0'],['#ffe3a3','#ffb422'],['#ffc9b8','#ff8a6b']];
+ for(let i=0;i<16;i++){const[wall,roof]=pal[i%5],w=58+((i*23)%24),h=46+((i*31)%40),x=i*78-20,y=152-h;
+  city.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${wall}"/><path d="M${x-6} ${y+2} L${x+w/2} ${y-28} L${x+w+6} ${y+2}Z" fill="${roof}"/><rect x="${x+w/2-8}" y="${152-22}" width="16" height="22" rx="8" fill="${roof}"/><rect x="${x+8}" y="${y+10}" width="12" height="12" rx="3" fill="#fff"/><rect x="${x+w-20}" y="${y+10}" width="12" height="12" rx="3" fill="#fff"/>`)}
+ city.push('<rect x="0" y="150" width="1200" height="20" fill="#7fd8a4"/>');
+ for(let i=0;i<60;i++)city.push(`<circle cx="${i*20+10}" cy="150" r="6" fill="#9ae6b9"/>`);
+}else{
+ for(let i=0;i<30;i++){const w=30+((i*37)%40),h=50+((i*53)%90),x=i*42-10;city.push(`<rect x="${x}" y="${170-h}" width="${w}" height="${h}" rx="4" fill="${i%3?'#a9d8ff':'#8cc8f7'}"/>`);for(let y=170-h+10;y<160;y+=16)city.push(`<rect x="${x+8}" y="${y}" width="6" height="7" fill="#e6f5ff"/><rect x="${x+w-14}" y="${y}" width="6" height="7" fill="#e6f5ff"/>`)}
+ for(let i=0;i<20;i++)city.push(`<circle cx="${i*64+20}" cy="166" r="${16+(i*7)%10}" fill="${i%2?'#59c36a':'#3fae55'}"/>`);
+}
+$('#city').innerHTML=city.join('')}
+$('#goalN').textContent=GOAL;
 
-/* ---------- images: Pages path first, raw GitHub as fallback while Pages rebuilds ---------- */
+/* ---------- images: Pages path first, raw GitHub while Pages rebuilds ---------- */
 const LOCAL={};
 const img=(p,alt)=>`<img src="${LOCAL[p]||p}" data-p="${p}" alt="${alt||''}">`;
 document.addEventListener('error',e=>{const im=e.target;if(im.tagName!=='IMG'||!im.dataset.p)return;
  if(!im.dataset.f){im.dataset.f=1;const u=rawUrl(im.dataset.p);if(u){im.src=u;return}}im.style.visibility='hidden'},true);
 
-/* ---------- kid view ---------- */
-let DONE=lsGet('ethanDone')||{};
+/* ---------- child's view ---------- */
+let DONE={};
 const day=()=>DONE[today]||(DONE[today]={});
-function saveDone(){const ks=Object.keys(DONE).sort();while(ks.length>14)delete DONE[ks.shift()];lsSet('ethanDone',DONE)}
+const scores=()=>day()._s||(day()._s={});
+function saveDone(){const ks=Object.keys(DONE).sort();while(ks.length>14)delete DONE[ks.shift()];lsSet(KEY('Done'),DONE)}
 const items=()=>(DATA.plans[today]||{items:[]}).items.filter(x=>x.name.trim()||x.imgs.length);
+function tileSub(x){const sc=scores()[x.id];if(SUB[x.sub].score)return sc!=null?(sc>=95?`💯 ${sc} 分，達標！`:`上次 ${sc} 分，再挑戰一次`):'拿到成績後輸入分數';return x.imgs.length?`📷 ${x.imgs.length} 張圖，點我看看`:'點我看看'}
 function render(){
  const list=items(),d=day(),N=list.length,n=list.filter(x=>d[x.id]).length;
  $('#plan').innerHTML=Object.keys(SUB).map(k=>{const g=list.filter(x=>x.sub===k);
-  if(!g.length){if(k!=='zh'&&k!=='en')return'';return `<section class="panel" style="--c:${SUB[k].c}"><h2>${SUB[k].ic} ${SUB[k].n}任務</h2><div class="empty"><div class="big">🚧</div><p>還沒有任務喔！</p><small>等爸爸媽媽到最下面的「家長區」填上評量</small></div></section>`}
-  return `<section class="panel" style="--c:${SUB[k].c}"><h2>${SUB[k].ic} ${SUB[k].n}任務</h2><div class="tasks">${g.map(x=>`<button class="task${d[x.id]?' done':''}" data-id="${esc(x.id)}"><span class="ic">${x.imgs.length?img(x.imgs[0]):SUB[k].ic}</span><span class="tx"><b>${esc(x.name||SUB[k].n+'評量')}</b><small>${x.imgs.length?`📷 ${x.imgs.length} 張圖，點我看看`:'點我看看'}</small></span></button>`).join('')}</div></section>`}).join('');
- $('#car').style.setProperty('--p',N?n/N:0);$('#cnt').textContent=`${n} / ${N}`;
+  if(!g.length){if(!K.show.includes(k))return'';return `<section class="panel" style="--c:${SUB[k].c}"><h2>${SUB[k].t}</h2><div class="empty"><div class="big">${K.emptyEmoji}</div><div><p>還沒有任務喔！</p><small>等爸爸媽媽到「家長區」填上</small></div></div></section>`}
+  return `<section class="panel" style="--c:${SUB[k].c}"><h2>${SUB[k].t}</h2><div class="tasks">${g.map(x=>{const sc=scores()[x.id];return `<button class="task${d[x.id]?' done':''}" data-id="${esc(x.id)}" data-badge="${SUB[k].score&&sc!=null?'✓ '+sc+' 分':'✓ 完成'}"><span class="ic">${x.imgs.length?img(x.imgs[0]):SUB[k].ic}</span><span class="tx"><b>${esc(x.name||SUB[k].n)}</b><small>${tileSub(x)}</small></span></button>`}).join('')}</div></section>`}).join('');
+ $('#mover').style.setProperty('--p',N?n/N:0);$('#cnt').textContent=`${n} / ${N}`;
  $('#ticks').innerHTML=Array.from({length:Math.max(N,1)},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('');
- const stamped=DATA.stamps.includes(today),full=DATA.stamps.length>=30,go=$('#go');go.className='go';
- if(full){go.textContent='🏆 集滿 30 點了！';go.classList.add('did')}
+ const stamped=DATA.stamps.includes(today),full=DATA.stamps.length>=GOAL,go=$('#go');go.className='go';
+ if(full){go.textContent=`🎁 集滿 ${GOAL} 點了！`;go.classList.add('did')}
  else if(stamped){go.textContent='✅ 今天的章蓋好了！明天見 👋';go.classList.add('did')}
  else if(!N)go.textContent='今天還沒有任務';
  else if(n<N)go.textContent=`還差 ${N-n} 個任務`;
  else{go.textContent='🎉 全部完成！請爸媽檢查後幫你蓋章';go.classList.add('ready')}
  const can=N>0&&n===N&&!stamped&&!full;
- $('#slots').innerHTML=Array.from({length:30},(_,k)=>{const s=DATA.stamps[k];
-  if(s){const m=/^(\d+)-(\d+)-(\d+)$/.exec(s);return `<div class="slot on" data-k="${k}"><span class="n">${k+1}</span><span class="st">${VE[k%10]}</span><span class="d">${m?(+m[2])+'/'+(+m[3]):'補'}</span></div>`}
+ $('#slots').innerHTML=Array.from({length:GOAL},(_,k)=>{const s=DATA.stamps[k];
+  if(s){const sd=stampDate(s);return `<div class="slot on" data-k="${k}" title="${sd?`${sd.m}月${sd.d}日 星期${sd.w}`:''}"><span class="n">${k+1}</span><span class="st">${K.stamps[k%K.stamps.length]}</span><span class="d">${sd?`${sd.m}/${sd.d}${sd.extra?'<i>補</i>':''}`:'補'}</span></div>`}
   return `<div class="slot${can&&k===DATA.stamps.length?' next':''}"><span class="n">${k+1}</span><span class="st">★</span></div>`}).join('');
- $('#have').textContent=full?'太厲害了！去跟爸爸媽媽換禮物吧！':`已經有 ${DATA.stamps.length} 點，還差 ${30-DATA.stamps.length} 點`;
+ $('#have').textContent=(full?'太厲害了！去跟爸爸媽媽換禮物吧！':`已經有 ${DATA.stamps.length} 點，還差 ${GOAL-DATA.stamps.length} 點`)+(DATA.gifts?`（已經換過 ${DATA.gifts} 次禮物）`:'');
  $('#stampBtn').disabled=stamped||full;$('#stampBtn').textContent=stamped?'✅ 今天已蓋章':'⭐ 幫今天蓋章';
  ghStatus();
 }
 
 const sheet=$('#sheet'),mb=$('#mb');
-let beforeClose=null,editing=false;
+let beforeClose=null;
 function open(title,c){$('#mt').textContent=title;$('#box').style.setProperty('--c',c);sheet.classList.add('open');document.body.style.overflow='hidden';mb.innerHTML='';$('#box').scrollTop=0}
 function close(){if(beforeClose&&beforeClose()===false)return;beforeClose=null;editing=false;sheet.classList.remove('open');document.body.style.overflow='';mb.innerHTML='';render()}
 $('#x').onclick=close;sheet.addEventListener('click',e=>{if(e.target===sheet)close()});addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet.classList.contains('open'))close()});
 
+function celebrate(head,sub){render();tone(1);burst();
+ const all=items().every(i=>day()[i.id]);
+ mb.innerHTML=`<div class="done"><div class="big">${all?'🏆':'🎉'}</div><h4>${all?'今天的任務全部完成！':head}</h4><p>${all?'拿給爸爸媽媽檢查，就可以蓋章囉！':sub}</p><button class="btn y" id="back">${all?'好的 ⭐':'回到任務'}</button></div>`;
+ $('#back').onclick=close}
 function openTask(id){
  const x=items().find(i=>i.id===id);if(!x)return;const s=SUB[x.sub],dn=!!day()[id];
- open(`${s.ic} ${s.n}任務`,s.c);
- mb.innerHTML=`<div class="word">${esc(x.name||s.n+'評量')}</div>${x.imgs.length?`<p class="hint">點圖片可以放大／縮小</p><div class="pics">${x.imgs.map(i=>img(i,'評量圖片')).join('')}</div>`:''}<div class="row">${dn?'<button class="btn o" id="un">還沒做完</button>':'<button class="btn g" id="ok">我做完了 ✓</button>'}</div>`;
+ open(s.t,s.c);
+ const pics=x.imgs.length?`<p class="hint">點圖片可以放大／縮小</p><div class="pics">${x.imgs.map(i=>img(i,'評量圖片')).join('')}</div>`:'';
+ if(s.score){const last=scores()[id];
+  mb.innerHTML=`<div class="word">${esc(x.name||s.n)}</div>${pics}<p class="hint">拿到成績後輸入分數，95 分以上就達標！</p><div class="score"><input id="sc" type="number" inputmode="numeric" min="0" max="100" value="${last!=null?last:''}" aria-label="分數"><span>分</span></div><div class="row"><button class="btn g" id="ok">送出分數 ✓</button>${dn?'<button class="btn o" id="un">清除</button>':''}</div><p class="msg" id="msg"></p>`;
+  $('#ok').onclick=()=>{const v=Math.round(+$('#sc').value);if(!$('#sc').value||isNaN(v)||v<0||v>100){$('#msg').textContent='請輸入 0 到 100 的分數';return}
+   scores()[id]=v;if(v>=95){day()[id]=1;saveDone();celebrate(`${v} 分！太厲害了！`,`${K.cheer} 💯`)}
+   else{delete day()[id];saveDone();render();tone(0);$('#msg').textContent=`這次 ${v} 分，還差一點點達標（95 分），下次加油 💪`}};
+  if(dn)$('#un').onclick=()=>{delete day()[id];delete scores()[id];saveDone();close()};
+ }else{
+  mb.innerHTML=`<div class="word">${esc(x.name||s.n)}</div>${pics}<div class="row">${dn?'<button class="btn o" id="un">還沒做完</button>':'<button class="btn g" id="ok">我做完了 ✓</button>'}</div>`;
+  if(dn)$('#un').onclick=()=>{delete day()[id];saveDone();close()};
+  else $('#ok').onclick=()=>{day()[id]=1;saveDone();celebrate('完成一項！好棒！',K.step)};
+ }
  mb.querySelectorAll('.pics img').forEach(im=>im.onclick=()=>im.classList.toggle('z'));
- if(dn)$('#un').onclick=()=>{delete day()[id];saveDone();close()};
- else $('#ok').onclick=()=>{day()[id]=1;saveDone();render();tone(1);burst();
-  const all=items().every(i=>day()[i.id]);
-  mb.innerHTML=`<div class="done"><div class="big">${all?'🏆':'🎉'}</div><h4>${all?'今天的任務全部完成！':'完成一項！好棒！'}</h4><p>${all?'拿給爸爸媽媽檢查，就可以蓋章囉！':'小車又往終點前進了 🚗💨'}</p><button class="btn y" id="back">${all?'好的 ⭐':'回到任務'}</button></div>`;
-  $('#back').onclick=close};
 }
 $('#plan').addEventListener('click',e=>{const b=e.target.closest('.task');if(b)openTask(b.dataset.id)});
 $('#go').onclick=()=>{const nd=document.querySelector('.task:not(.done)');if(nd)nd.scrollIntoView({behavior:'smooth',block:'center'})};
@@ -316,38 +381,42 @@ let qa=0;const newQ=()=>{const a=6+Math.floor(Math.random()*4),b=6+Math.floor(Ma
 $('#qb').onclick=()=>{if(+$('#qa').value===qa){$('#gate').hidden=true;$('#pc').hidden=false}else{$('#qa').value='';newQ()}};
 $('#qa').addEventListener('keydown',e=>{if(e.key==='Enter')$('#qb').click()});
 $('#parent').addEventListener('toggle',()=>{if(!$('#parent').open){$('#gate').hidden=false;$('#pc').hidden=true;$('#qa').value='';newQ()}});
+$('#bd').value=addDays(today,-1);$('#bd').max=today;
 function twice(btn,fn){let armed=false,tm,orig=btn.textContent;btn.onclick=()=>{if(!armed){armed=true;btn.textContent='再按一次確認';tm=setTimeout(()=>{armed=false;btn.textContent=orig},3000);return}clearTimeout(tm);armed=false;btn.textContent=orig;fn()}}
-$('#stampBtn').onclick=async()=>{if(DATA.stamps.includes(today)||DATA.stamps.length>=30)return;
- if(await commit(n=>{if(!n.stamps.includes(today)&&n.stamps.length<30)n.stamps.push(today)},'蓋章')){tone(1);burst();const el=document.querySelector(`.slot[data-k="${DATA.stamps.length-1}"]`);if(el){el.classList.add('pop');el.scrollIntoView({behavior:'smooth',block:'center'})}}};
-$('#p1').onclick=()=>{if(DATA.stamps.length<30)commit(n=>{if(n.stamps.length<30)n.stamps.push('x'+Date.now())},'補一點')};
+const popLast=()=>{tone(1);burst();const el=document.querySelector(`.slot[data-k="${DATA.stamps.length-1}"]`);if(el){el.classList.add('pop');el.scrollIntoView({behavior:'smooth',block:'center'})}};
+$('#stampBtn').onclick=async()=>{if(DATA.stamps.includes(today)||DATA.stamps.length>=GOAL)return;
+ if(await commit(n=>{if(!n.stamps.includes(today)&&n.stamps.length<GOAL)n.stamps.push(today)},'蓋章'))popLast()};
+$('#p1').onclick=async()=>{const d=$('#bd').value;if(!isDate(d)){toast('請先選日期');return}if(DATA.stamps.length>=GOAL){toast(`已經集滿 ${GOAL} 點了`);return}
+ if(DATA.stamps.some(s=>s.slice(0,10)===d)){toast('這天已經有章了');return}
+ if(await commit(n=>{if(n.stamps.length<GOAL)n.stamps.push(d+'+')},`補蓋 ${+d.slice(5,7)}/${+d.slice(8)} 的章`))popLast()};
 twice($('#m1'),()=>{if(DATA.stamps.length)commit(n=>{n.stamps.pop()},'扣一點')});
 twice($('#rt'),()=>{delete DONE[today];saveDone();render();toast('這台的勾選已清除')});
-twice($('#nc'),()=>commit(n=>{n.stamps=[]},'換新卡'));
+twice($('#nc'),()=>commit(n=>{if(n.stamps.length>=GOAL)n.gifts=(n.gifts||0)+1;n.stamps=[]},'開新卡'));
 
 /* ---------- GitHub settings ---------- */
-$('#set').onclick=()=>{open('⚙️ GitHub 設定','#59626f');
- mb.innerHTML=`<p class="small">只有要修改內容的家長手機需要設定，Ethan 和其他家人不用。金鑰只存在這台裝置上。</p>
+$('#set').onclick=()=>{open('⚙️ GitHub 設定','#6b6480');
+ mb.innerHTML=`<p class="small">只有要修改內容的家長手機需要設定，孩子和其他家人不用。金鑰只存在這台裝置上；Ethan 和 Lona 兩個頁籤共用這把金鑰。</p>
  <div class="erow"><div class="ertop"><input id="go1" placeholder="帳號 (owner)" value="${esc(CFG.owner)}" aria-label="GitHub 帳號"></div><div class="ertop" style="margin-top:8px"><input id="go2" placeholder="Repo 名稱" value="${esc(CFG.repo)}" aria-label="Repo 名稱"></div><div class="ertop" style="margin-top:8px"><input id="go3" type="password" placeholder="貼上金鑰 github_pat_…" value="${esc(CFG.token)}" autocomplete="off" aria-label="金鑰"></div></div>
  <div class="row"><button class="btn g" id="gsv">測試並儲存</button>${CFG.token?'<button class="btn o" id="gcl">清除這台的金鑰</button>':''}</div><p class="estat" id="es"></p>
  <details class="parent"><summary>📖 怎麼拿到金鑰？（約 2 分鐘）</summary><ol class="small" style="padding-left:1.3em;line-height:1.8">
- <li>用電腦或手機瀏覽器登入 GitHub，打開 <b>github.com/settings/personal-access-tokens/new</b></li>
- <li>Token name 隨便取，例如「Ethan 任務卡」；Expiration 選最長（例如 1 年），或選 No expiration</li>
+ <li>在瀏覽器網址列輸入 <b>github.com/settings/personal-access-tokens/new</b></li>
+ <li>Token name 隨便取；Expiration 選最長，或選 No expiration</li>
  <li>Repository access 選 <b>Only select repositories</b>，勾選 <b>${esc(CFG.repo||'這個 repo')}</b></li>
- <li>Permissions → Repository permissions → <b>Contents</b> 改成 <b>Read and write</b></li>
- <li>按最下面 Generate token，複製 github_pat_ 開頭的那串，貼到上面的金鑰欄位</li></ol></details>`;
+ <li>Permissions → <b>Contents</b> 改成 <b>Read and write</b></li>
+ <li>按 Generate token，複製 github_pat_ 開頭的那串，貼到上面</li></ol></details>`;
  $('#gsv').onclick=async()=>{const o=$('#go1').value.trim(),r=$('#go2').value.trim(),t=$('#go3').value.trim();
   if(!o||!r||!t){setStat('三個欄位都要填喔',1);return}
   setStat('測試中…');const prev=CFG;CFG={owner:o,repo:r,branch:'',token:t};
   try{const res=await fetch(API(),{headers:hdr()});if(!res.ok)throw res.status;const j=await res.json();
    if(!(j.permissions&&j.permissions.push)){CFG=prev;setStat('金鑰沒有寫入權限：請把 Contents 設成 Read and write',1);return}
-   CFG.branch=j.default_branch||'main';lsSet('ethanGH',CFG);setStat('設定成功 ✓ 這台裝置現在可以修改了');ghStatus()}
+   CFG.branch=j.default_branch||'main';saveCFG();setStat('設定成功 ✓ 這台裝置現在可以修改了');ghStatus()}
   catch(e){CFG=prev;setStat(e===401?'金鑰不對，請重新複製貼上':e===404?'找不到這個 repo，或金鑰沒有勾選它':'連不上 GitHub，請檢查網路',1)}};
- if($('#gcl'))$('#gcl').onclick=()=>{CFG.token='';lsSet('ethanGH',CFG);setStat('已清除，這台裝置不能再修改');ghStatus()};
+ if($('#gcl'))$('#gcl').onclick=()=>{CFG.token='';saveCFG();setStat('已清除，這台裝置不能再修改');ghStatus()};
 };
 
 /* ---------- editor ---------- */
 let DRAFT={},dirty=false,cur=today;
-const blank=()=>({items:[{id:uid(),sub:'zh',name:'',imgs:[]},{id:uid(),sub:'en',name:'',imgs:[]}]});
+const blank=()=>({items:K.show.map(s=>({id:uid(),sub:s,name:'',imgs:[]}))});
 const P=()=>DRAFT[cur]||(DRAFT[cur]=blank());
 function setStat(t,err){const e=$('#es');if(e){e.textContent=t;e.className='estat'+(err?' err':'')}}
 const touch=()=>{dirty=true;setStat('有修改還沒儲存',1)};
@@ -358,10 +427,10 @@ async function shrink(file){
   return await new Promise((r,j)=>c.toBlob(b=>b?r(b):j(),'image/jpeg',.82))}catch(e){return null}
 }
 function edShell(){
- mb.innerHTML=`<div class="dbar"><button class="btn o" id="dp" aria-label="前一天">◀</button><input type="date" id="dd" aria-label="選日期"><button class="btn o" id="dn" aria-label="後一天">▶</button></div><p class="dlab" id="dl"></p><div id="el"></div><div class="row"><button class="btn o" id="add">＋ 新增一項評量</button><button class="btn o" id="cp">複製前一天</button></div><div class="row"><button class="btn g" id="sv">💾 儲存並更新給大家看</button></div><p class="estat" id="es"></p><p class="small">可以切換日期，把明天以後的任務一起排好，再按一次儲存。</p>`;
+ mb.innerHTML=`<div class="dbar"><button class="btn o" id="dp" aria-label="前一天">◀</button><input type="date" id="dd" aria-label="選日期"><button class="btn o" id="dn" aria-label="後一天">▶</button></div><p class="dlab" id="dl"></p><div id="el"></div><div class="row"><button class="btn o" id="add">＋ 新增一項</button><button class="btn o" id="cp">複製前一天</button></div><div class="row"><button class="btn g" id="sv">💾 儲存並更新給大家看</button></div><p class="estat" id="es"></p><p class="small">「💯 成績達標」的任務，孩子拿到成績後輸入分數，95 分以上才算達標完成。「⛪ 主日學」可以寫金句、經文或主日學作業。可以切換日期，先排好之後幾天，再按一次儲存。</p>`;
  $('#dp').onclick=()=>goDate(addDays(cur,-1));$('#dn').onclick=()=>goDate(addDays(cur,1));
  $('#dd').onchange=e=>{if(isDate(e.target.value))goDate(e.target.value)};
- $('#add').onclick=()=>{P().items.push({id:uid(),sub:'zh',name:'',imgs:[]});edList();touch();const ins=mb.querySelectorAll('.ertop input');ins[ins.length-1]?.focus()};
+ $('#add').onclick=()=>{P().items.push({id:uid(),sub:K.subs[0],name:'',imgs:[]});edList();touch();const ins=mb.querySelectorAll('.ertop input');ins[ins.length-1]?.focus()};
  $('#cp').onclick=()=>{const prev=DRAFT[addDays(cur,-1)];const src=prev?prev.items.filter(x=>x.name.trim()||x.imgs.length):[];if(!src.length){setStat('前一天沒有任務可以複製',1);return}
   const p=P();p.items=p.items.filter(x=>x.name.trim()||x.imgs.length);src.forEach(x=>p.items.push({...clone(x),id:uid()}));edList();touch()};
  $('#sv').onclick=async()=>{$('#sv').disabled=true;const d=clone(DRAFT);
@@ -374,27 +443,43 @@ function edShell(){
    if(!canEdit()){setStat('這台裝置還不能修改，請先做「GitHub 設定」',1);return}
    for(const [k,f] of files.entries()){setStat(`上傳圖片中… ${k+1}/${files.length}`);
     const b=await shrink(f);if(!b){setStat('這張圖片打不開，請改用 JPG 或 PNG',1);return}
-    const p=`images/${today.replace(/-/g,'')}-${uid()}.jpg`;
-    try{await ghPut(p,await blob64(b),`上傳評量圖片`);LOCAL[p]=URL.createObjectURL(b);it.imgs.push(p);edList()}
+    const p=`images/${K.key}-${today.replace(/-/g,'')}-${uid()}.jpg`;
+    try{await ghPut(p,await blob64(b),`${K.short}：上傳圖片`);LOCAL[p]=URL.createObjectURL(b);it.imgs.push(p);edList()}
     catch(err){setStat(err&&err.status===401?'金鑰不對或過期了，請到「GitHub 設定」重新貼上':'圖片上傳失敗，請再試一次',1);return}}
    touch()}});
  el.addEventListener('click',e=>{const r=e.target.closest('.erow');if(!r)return;const i=+r.dataset.i;
   if(e.target.closest('.del')){P().items.splice(i,1);edList();touch()}
   const rm=e.target.closest('.rm');if(rm){P().items[i].imgs.splice(+rm.dataset.k,1);edList();touch()}});
 }
+const PH={xk:'例如：國語習作 第8課、數學習作 P.20',zh:'例如：國語習作 第5課',en:'例如：英文評量 Unit 3',ma:'例如：數學習作 P.20',sc:'例如：數學第三單元評量',zw:'例如：作文〈我的家人〉',ds:'例如：《小王子》讀書心得',sun:'例如：背金句 詩篇23:1',ot:'例如：閱讀 20 分鐘'};
 function edList(){
  $('#dd').value=cur;$('#dl').textContent=(cur===today?'今天・':'')+label(cur);
  const its=P().items;
- $('#el').innerHTML=(canEdit()?'':`<p class="small" style="text-align:center;color:var(--red)">⚠️ 這台裝置還沒做「GitHub 設定」，改了也存不了。</p>`)+(its.length?its.map((x,i)=>`<div class="erow" data-i="${i}"><div class="ertop"><select aria-label="科目">${Object.keys(SUB).map(k=>`<option value="${k}"${x.sub===k?' selected':''}>${SUB[k].ic} ${SUB[k].n}</option>`).join('')}</select><input value="${esc(x.name)}" placeholder="評量名稱，例如：國語習作 第5課" maxlength="80" aria-label="評量名稱"><button class="del" aria-label="刪除這項">🗑</button></div><div class="thumbs">${x.imgs.map((id,k)=>`<span class="th">${img(id)}<button class="rm" data-k="${k}" aria-label="移除圖片">✕</button></span>`).join('')}<label class="addimg">📷<br>加圖片<input type="file" accept="image/*" multiple></label></div></div>`).join(''):`<p class="hint">這天還沒有任務，按「＋ 新增一項評量」開始排。</p>`);
+ $('#el').innerHTML=(canEdit()?'':`<p class="small" style="text-align:center;color:var(--red)">⚠️ 這台裝置還沒做「GitHub 設定」，改了也存不了。</p>`)+(its.length?its.map((x,i)=>`<div class="erow" data-i="${i}"><div class="ertop"><select aria-label="科目">${Object.keys(SUB).map(k=>`<option value="${k}"${x.sub===k?' selected':''}>${SUB[k].ic} ${SUB[k].n}</option>`).join('')}</select><input value="${esc(x.name)}" placeholder="${PH[x.sub]||''}" maxlength="80" aria-label="任務名稱"><button class="del" aria-label="刪除這項">🗑</button></div><div class="thumbs">${x.imgs.map((id,k)=>`<span class="th">${img(id)}<button class="rm" data-k="${k}" aria-label="移除圖片">✕</button></span>`).join('')}<label class="addimg">📷<br>加圖片<input type="file" accept="image/*" multiple></label></div></div>`).join(''):`<p class="hint">這天還沒有任務，按「＋ 新增一項」開始排。</p>`);
 }
 function goDate(d){cur=d;edList()}
 let closeArmed=0;
 $('#edit').onclick=async()=>{editing=true;open('✏️ 編輯每日任務','#e0a100');mb.innerHTML='<p class="hint">讀取最新任務中…</p>';
- if(canEdit()){try{const f=await ghGet('data.json');if(f){DATA=normData(JSON.parse(unb64(f.content)));lsSet('ethanCache',DATA)}}catch(e){}}
+ if(canEdit()){try{const f=await ghGet(K.file);if(f){DATA=normData(JSON.parse(unb64(f.content)));lsSet(KEY('Cache'),DATA)}}catch(e){}}
  if(!editing)return;DRAFT=clone(DATA.plans);dirty=false;cur=today;edShell();edList();
  beforeClose=()=>{if(dirty&&Date.now()-closeArmed>4000){closeArmed=Date.now();setStat('還沒儲存喔！再按一次 ✕ 會放棄修改',1);return false}return true}};
 
-render();load();
+function applyKid(k){
+ if(!KIDS[k])k='ethan';K=KIDS[k];SUB={};for(const s of K.subs)SUB[s]={...ALL[s],c:K.col[s]};
+ $('#tv').textContent=':root{'+K.vars+'}';document.body.className='t-'+K.theme;document.title=K.short+' 每日任務卡';
+ $('#h1').innerHTML=[...'每日任務卡'].map((ch,i)=>`<span style="--c:${K.h1[i]}">${ch}</span>`).join('');
+ $('#rib').textContent=K.ribbon;$('#start').textContent=K.start;
+ $('#sides').innerHTML=`<span class="side l" aria-hidden="true">${K.sides[0]}</span><span class="side r" aria-hidden="true"${K.flipR?' style="transform:scaleX(-1)"':''}>${K.sides[1]}</span>`;
+ drawCity();$('#mover').textContent=K.mover;$('#goal').textContent=K.goalEmoji;
+ DATA=normData(lsGet(KEY('Cache')));DONE=lsGet(KEY('Done'))||{};
+ document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.k===k)));
+ $('#parent').open=false;lsSet('kidsTab',k);
+ if(location.hash!=='#'+k)try{history.replaceState(null,'','#'+k)}catch(e){}
+ render();load();
+}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{if(busy){toast('儲存中，請稍等一下');return}if(K&&K.key===t.dataset.k)return;applyKid(t.dataset.k);scrollTo({top:0,behavior:'smooth'})});
+addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(KIDS[k]&&K.key!==k&&!busy)applyKid(k)});
+applyKid((()=>{const h=location.hash.slice(1);return KIDS[h]?h:(lsGet('kidsTab')||'ethan')})());
 setInterval(()=>{if(document.visibilityState==='visible'&&!editing)load()},120000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!editing)load()});
 }
