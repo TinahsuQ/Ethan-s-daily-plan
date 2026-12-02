@@ -204,7 +204,7 @@ button.slot{padding:0;font:inherit;cursor:pointer}
   <div class="slots" id="slots"></div>
   <p class="logh">📒 我的蓋章紀錄</p>
   <ol class="log" id="log"></ol>
-  <div class="prize"><span class="tr" aria-hidden="true">🎁</span><p>集滿 <b id="goalN">10</b> 個點數<br>可換一個小禮物喔！<small id="have"></small></p></div>
+  <div class="prize"><span class="tr" aria-hidden="true">🎉</span><p>集滿 <b id="goalN">10</b> 個章<br>我們一起慶祝！<small id="have"></small></p></div>
  </section>
 
  <details class="parent" id="parent">
@@ -213,7 +213,7 @@ button.slot{padding:0;font:inherit;cursor:pointer}
   <div id="pc" hidden>
    <p class="small" id="ghs"></p>
    <p class="small">蓋錯的章：家長區打開時，點集點卡上那個章，就可以刪掉。</p>
-   <div class="in"><button class="btn r" id="nc">🎁 換完禮物，開新卡</button><button class="btn o" id="set">⚙️ GitHub 設定</button></div>
+   <div class="in"><button class="btn r" id="nc">🎉 慶祝完了，開新卡</button><button class="btn o" id="set">⚙️ GitHub 設定</button></div>
   </div>
  </details>
 </div>
@@ -224,7 +224,7 @@ button.slot{padding:0;font:inherit;cursor:pointer}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-const KIDS={"ethan": {"key": "ethan", "short": "Ethan", "file": "data.json", "goal": 10, "theme": "car", "vars": "--bg:linear-gradient(#6fc2ff 0,#bfe7ff 300px,#e6f6ff 520px,#eef9e6 100%);--ink:#1b2a4a;--deep:#0f2a66;--outline:#0f2a66;--red:#d9302a;--redD:#a8221a;--blue:#1f5fd6;--blueD:#0f3d99;--yel:#ffcf2e;--grn:#23913c;--grnD:#17692a;--paper:#fffdf6;--sub:#4b5873;--rib:linear-gradient(#ffe680,#ffc928);--ribD:#d99a00;--ribInk:#1b2a4a;--track:#59626f;--tick:#7d8794;--dash:#f3c64a;--doneBg:#ecfae8;--slotB:#4b8ef0;--slotIn:#e3eefc;--slotEmpty:#d5e4fb;--onBg:#ffe4df;--onIn:#ffd2cb;--prizeBg:#fff6cf;--prizeB:#f0b400", "h1": ["#1f5fd6", "#e8392f", "#2fa84a", "#1f5fd6", "#e8392f"], "ribbon": "⭐ Ethan 侯學一 · 小一 ⭐", "start": "🚦 出發", "sides": ["🚒", "🚓"], "flipR": true, "mover": "🚗", "goalEmoji": "🎁", "emptyEmoji": "🚧", "subs": ["zh", "en", "ma", "zw"], "show": ["zh", "en", "ma", "zw"], "stamps": ["🚗", "🚒", "🚓", "🚌", "🚄", "🚚", "🚑", "🏎️", "🚜", "🚙"], "fx": ["⭐", "🎉", "✨", "🚗", "🌟", "🏁"], "cheer": "Ethan 真的太棒了！", "step": "小車又往終點前進了 🚗💨", "col": {"zh": "#d9302a", "en": "#1f5fd6", "ma": "#23913c", "sc": "#7a3ff0", "zw": "#cc5510", "ds": "#6a3fc4", "sun": "#0a7f8f", "ot": "#a87600"}}, "lona": {"key": "lona", "short": "Lona", "file": "lona.json", "goal": 10, "theme": "house", "vars": "--bg:linear-gradient(#ffd3ea 0,#f3e1ff 320px,#fff4fb 560px,#e6fbf4 100%);--ink:#3b2257;--deep:#5a2d82;--outline:#6a2c8f;--red:#c42a78;--redD:#8f1c57;--blue:#6b3df0;--blueD:#4a26b8;--yel:#ffc84a;--grn:#0d8a7f;--grnD:#08615a;--paper:#fffaff;--sub:#5e4a77;--rib:linear-gradient(#ffd6ec,#ff9fd0);--ribD:#d9579a;--ribInk:#4a1f63;--track:#ffc2e2;--tick:#e79cc6;--dash:#f6a8d2;--doneBg:#e5fbf7;--slotB:#b48aff;--slotIn:#f1e8ff;--slotEmpty:#e2d2ff;--onBg:#ffe0f0;--onIn:#ffc9e5;--prizeBg:#fff0f8;--prizeB:#f27ab8", "h1": ["#e2378b", "#7c4dff", "#14b3a5", "#ff8a3d", "#e2378b"], "ribbon": "💖 Lona · 三年級 💖", "start": "🌷 出門", "sides": ["🏠", "🧁"], "flipR": false, "mover": "👧", "goalEmoji": "🏠", "emptyEmoji": "🧱", "subs": ["xk", "zw", "ds", "sun", "ot"], "alias": {"sc": "xk", "zh": "xk", "en": "xk", "ma": "xk"}, "show": ["xk", "zw", "ds", "sun"], "stamps": ["🍒"], "fx": ["🍒", "💖", "✨", "🍒", "⭐", "🌸"], "cheer": "Lona 真的太厲害了！", "step": "又往娃娃屋走近一步了 🏠✨", "col": {"xk": "#c42a78", "zw": "#0d8a7f", "ds": "#6b3df0", "sun": "#1f78c4", "ot": "#a87600"}}};
+const KIDS={"ethan": {"key": "ethan", "short": "Ethan", "file": "data.json", "goal": 10, "theme": "car", "vars": "--bg:linear-gradient(#6fc2ff 0,#bfe7ff 300px,#e6f6ff 520px,#eef9e6 100%);--ink:#1b2a4a;--deep:#0f2a66;--outline:#0f2a66;--red:#d9302a;--redD:#a8221a;--blue:#1f5fd6;--blueD:#0f3d99;--yel:#ffcf2e;--grn:#23913c;--grnD:#17692a;--paper:#fffdf6;--sub:#4b5873;--rib:linear-gradient(#ffe680,#ffc928);--ribD:#d99a00;--ribInk:#1b2a4a;--track:#59626f;--tick:#7d8794;--dash:#f3c64a;--doneBg:#ecfae8;--slotB:#4b8ef0;--slotIn:#e3eefc;--slotEmpty:#d5e4fb;--onBg:#ffe4df;--onIn:#ffd2cb;--prizeBg:#fff6cf;--prizeB:#f0b400", "h1": ["#1f5fd6", "#e8392f", "#2fa84a", "#1f5fd6", "#e8392f"], "ribbon": "⭐ Ethan 侯學一 · 小一 ⭐", "start": "🚦 出發", "sides": ["🚒", "🚓"], "flipR": true, "mover": "🚗", "goalEmoji": "🎉", "emptyEmoji": "🚧", "subs": ["zh", "en", "ma", "zw"], "show": ["zh", "en", "ma", "zw"], "stamps": ["🚗", "🚒", "🚓", "🚌", "🚄", "🚚", "🚑", "🏎️", "🚜", "🚙"], "fx": ["⭐", "🎉", "✨", "🚗", "🌟", "🏁"], "cheer": "Ethan 真的太棒了！", "step": "小車又往終點前進了 🚗💨", "col": {"zh": "#d9302a", "en": "#1f5fd6", "ma": "#23913c", "sc": "#7a3ff0", "zw": "#cc5510", "ds": "#6a3fc4", "sun": "#0a7f8f", "ot": "#a87600"}}, "lona": {"key": "lona", "short": "Lona", "file": "lona.json", "goal": 10, "theme": "house", "vars": "--bg:linear-gradient(#ffd3ea 0,#f3e1ff 320px,#fff4fb 560px,#e6fbf4 100%);--ink:#3b2257;--deep:#5a2d82;--outline:#6a2c8f;--red:#c42a78;--redD:#8f1c57;--blue:#6b3df0;--blueD:#4a26b8;--yel:#ffc84a;--grn:#0d8a7f;--grnD:#08615a;--paper:#fffaff;--sub:#5e4a77;--rib:linear-gradient(#ffd6ec,#ff9fd0);--ribD:#d9579a;--ribInk:#4a1f63;--track:#ffc2e2;--tick:#e79cc6;--dash:#f6a8d2;--doneBg:#e5fbf7;--slotB:#b48aff;--slotIn:#f1e8ff;--slotEmpty:#e2d2ff;--onBg:#ffe0f0;--onIn:#ffc9e5;--prizeBg:#fff0f8;--prizeB:#f27ab8", "h1": ["#e2378b", "#7c4dff", "#14b3a5", "#ff8a3d", "#e2378b"], "ribbon": "💖 Lona · 三年級 💖", "start": "🌷 出門", "sides": ["🏠", "🧁"], "flipR": false, "mover": "👧", "goalEmoji": "🏠", "emptyEmoji": "🧱", "subs": ["xk", "zw", "ds", "sun", "ot"], "alias": {"sc": "xk", "zh": "xk", "en": "xk", "ma": "xk"}, "show": ["xk", "zw", "ds", "sun"], "stamps": ["🍒"], "fx": ["🍒", "💖", "✨", "🍒", "⭐", "🌸"], "cheer": "Lona 真的太厲害了！", "step": "又往娃娃屋走近一步了 🏠✨", "col": {"xk": "#c42a78", "zw": "#0d8a7f", "ds": "#6b3df0", "sun": "#1f78c4", "ot": "#a87600"}}};
 </script>
 <script>
 {
@@ -312,12 +312,12 @@ function render(){
  $('#mover').style.setProperty('--p',n/GOAL);$('#cnt').textContent=`${n} / ${GOAL}`;
  $('#ticks').innerHTML=Array.from({length:GOAL},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('');
  const go=$('#go');go.classList.toggle('did',full);
- go.innerHTML=full?`<b>🎁 集滿 ${GOAL} 點了！</b><small>去跟爸爸媽媽換禮物吧</small>`:`<b>⭐ 我要蓋章</b><small>我做到了值得獎勵的事！</small>`;
+ go.innerHTML=full?`<b>🎉 集滿 ${GOAL} 個章了！</b><small>可以跟爸爸媽媽一起慶祝囉</small>`:`<b>⭐ 我要蓋章</b><small>我做到了值得獎勵的事！</small>`;
  $('#slots').innerHTML=Array.from({length:GOAL},(_,k)=>{const s=DATA.stamps[k];
   if(s){const sd=stampDate(s);return `<button class="slot on" data-k="${k}" aria-label="第 ${k+1} 個章${sd?`，${sd.m}月${sd.d}日`:''}：${esc(s.r)}"><span class="n">${k+1}</span><span class="st">${K.stamps[k%K.stamps.length]}</span><span class="d">${sd?`${sd.m}/${sd.d}`:'—'}</span></button>`}
   return `<div class="slot${k===n&&!full?' next':''}"><span class="n">${k+1}</span><span class="st">★</span></div>`}).join('');
  $('#log').innerHTML=DATA.stamps.map((s,k)=>{const sd=stampDate(s);return `<li><span class="ln">${k+1}</span><span class="ld">${sd?`${sd.m}/${sd.d}（${sd.w}）`:'—'}</span><span class="lr">${esc(s.r||'（沒有寫原因）')}</span></li>`}).join('');
- $('#have').textContent=(full?'太厲害了！去跟爸爸媽媽換禮物吧！':`已經有 ${n} 點，還差 ${GOAL-n} 點`)+(DATA.gifts?`（已經換過 ${DATA.gifts} 次禮物）`:'');
+ $('#have').textContent=(full?'集滿了！可以跟爸爸媽媽一起慶祝囉！':`已經有 ${n} 個章，還差 ${GOAL-n} 個`)+(DATA.gifts?`（已經一起慶祝過 ${DATA.gifts} 次）`:'');
  ghStatus();
 }
 
@@ -328,7 +328,7 @@ $('#x').onclick=close;sheet.addEventListener('click',e=>{if(e.target===sheet)clo
 
 /* ---------- the child stamps: writes the date and why they deserve it ---------- */
 function openStamp(){
- if(DATA.stamps.length>=GOAL){toast(`已經集滿 ${GOAL} 點了，去跟爸媽換禮物吧！`);return}
+ if(DATA.stamps.length>=GOAL){toast(`已經集滿 ${GOAL} 個章了，可以一起慶祝囉！`);return}
  open('⭐ 我要蓋章','var(--red)');
  if(!canEdit()){mb.innerHTML=`<div class="done"><div class="big">🔑</div><h4>這台還不能蓋章</h4><p>請爸爸媽媽在「家長區 → ⚙️ GitHub 設定」貼上金鑰，這台就可以蓋章了。</p><button class="btn y" id="back">知道了</button></div>`;$('#back').onclick=close;return}
  mb.innerHTML=`<div class="big" style="text-align:center">${K.stamps[DATA.stamps.length%K.stamps.length]}</div>
@@ -348,7 +348,7 @@ function openStamp(){
   const ok=await commit(n=>{if(n.stamps.length<GOAL)n.stamps.push({d,r})},'蓋章');
   if(!ok){$('#sok').disabled=false;return}
   const last=DATA.stamps.length>=GOAL;
-  mb.innerHTML=`<div class="done"><div class="big">${last?'🎁':'🎉'}</div><h4>${last?`集滿 ${GOAL} 點了！`:'蓋好了！'}</h4><p>${dt.getMonth()+1}/${dt.getDate()}・${esc(r)}</p><button class="btn y" id="back">${last?'去跟爸媽換禮物 🎁':'我真棒！'}</button></div>`;
+  mb.innerHTML=`<div class="done"><div class="big">${last?'🎉':'⭐'}</div><h4>${last?`集滿 ${GOAL} 個章了！`:'蓋好了！'}</h4><p>${dt.getMonth()+1}/${dt.getDate()}・${esc(r)}</p><button class="btn y" id="back">${last?'跟爸爸媽媽一起慶祝 🎉':'我真棒！'}</button></div>`;
   tone(1);burst();$('#back').onclick=()=>{close();const el=document.querySelector(`.slot[data-k="${DATA.stamps.length-1}"]`);if(el){el.classList.add('pop');el.scrollIntoView({behavior:'smooth',block:'center'})}};
  };
 }
