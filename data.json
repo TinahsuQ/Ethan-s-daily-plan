@@ -10,9 +10,14 @@
   }
  ],
  "gifts": 0,
- "t": 1797166126552,
+ "t": 1797166207545,
  "cheer": "",
  "reward": "玩Minecraft 30 分鐘",
- "rules": [],
+ "rules": [
+  {
+   "id": "0haj1yf1",
+   "text": "他們的"
+  }
+ ],
  "history": []
 }
