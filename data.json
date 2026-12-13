@@ -10,13 +10,17 @@
   }
  ],
  "gifts": 0,
- "t": 1797166222905,
+ "t": 1797166929354,
  "cheer": "",
  "reward": "玩Minecraft 30 分鐘",
  "rules": [
   {
    "id": "obmy8e33",
    "text": "爸媽出評量100"
+  },
+  {
+   "id": "iwpe50gu",
+   "text": "老師考是95"
   }
  ],
  "history": []
