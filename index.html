@@ -30,7 +30,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 
 .tabs{position:sticky;top:0;z-index:40;display:flex;gap:10px;justify-content:center;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 2px 14px rgba(40,20,80,.10)}
 .tab{flex:1;max-width:240px;min-height:52px;border-radius:999px;border:3px solid var(--tc);background:#fff;color:var(--tc);font-weight:900;font-size:20px;display:flex;align-items:center;justify-content:center;gap:8px;font-family:Fredoka,"Noto Sans TC",sans-serif;transition:background .2s,color .2s}
-.tab span{font-size:24px}
+.tab span{font-size:1.2em}
+.tab{font-size:clamp(15px,4.3vw,20px);gap:4px;padding:0 6px;white-space:nowrap}
 .tab[aria-selected=true]{background:var(--tc);color:#fff;box-shadow:0 4px 0 var(--tcD)}
 .hero{position:relative;padding:12px 0 0}
 #city{position:absolute;left:50%;transform:translateX(-50%);width:100vw;height:170px;top:40px;z-index:0;pointer-events:none}
@@ -180,13 +181,34 @@ button.slot{padding:0;font:inherit;cursor:pointer}
 .bigbtn.did{background:var(--grn);color:#fff;box-shadow:0 8px 0 var(--grnD)}.bigbtn.did small{color:#e9fff6}
 .logh{margin:22px 0 8px;text-align:center;font-weight:900;font-size:20px}
 .logh:has(+ .log:empty){display:none}
+#rules{display:none}
+.m-rules .roadbox,.m-rules #go,.m-rules #card{display:none}
+.m-rules #rules{display:block}
+.rl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rl li{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid #eee6f6;border-radius:14px;padding:8px 8px 8px 12px;font-weight:700;font-size:18px}
+.rl li .ri{flex:none;font-size:22px}
+.rl li .rt{flex:1;overflow-wrap:anywhere}
+.rdel{flex:none;min-width:44px;min-height:44px;border-radius:12px;border:0;background:#f3eef8;color:#7a6a8c;font-weight:900;font-size:15px;padding:0 10px}
+.rempty{color:var(--sub);font-weight:700;text-align:center;margin:4px 0 0}
+.radd{display:flex;gap:8px;margin-top:12px}
+.radd input{flex:1;min-height:52px;font-size:17px;border-radius:14px;border:3px solid var(--c);padding:0 12px;font-family:inherit;background:#fff}
+.radd .btn{flex:none;background:var(--c);box-shadow:none}
+.rwl{display:block;font-weight:900;font-size:18px;margin:18px 0 0}
+.cheer{margin-top:14px;background:#fff;border:3px solid var(--yel);border-radius:20px;padding:12px 14px;text-align:center}
+.cheer q{display:block;font-weight:900;font-size:clamp(20px,5.4vw,26px);line-height:1.4;color:var(--ink);quotes:"「" "」";overflow-wrap:anywhere}
+.cheer small{display:block;color:var(--sub);font-weight:700;font-size:14px;margin-bottom:4px}
+.cheer .btn{margin-top:10px}
+.cheer.ask{background:linear-gradient(#fff8d6,#fff);animation:pulse 1.6s ease-in-out infinite}
+.rwline{display:block;margin-top:4px;font-size:16px;color:var(--red);font-weight:900}
+.tolink{display:block;margin:14px auto 0;background:none;border:0;color:var(--blue);font-weight:900;font-size:16px;min-height:44px;text-decoration:underline}
 </style>
 <style id="tv"></style>
 </head>
 <body class="t-car">
 <nav class="tabs" role="tablist" aria-label="選擇小朋友">
  <button class="tab" role="tab" data-k="ethan" style="--tc:#1f5fd6;--tcD:#0f3d99"><span aria-hidden="true">🚗</span>Ethan</button>
- <button class="tab" role="tab" data-k="lona" style="--tc:#c42a78;--tcD:#8f1c57"><span aria-hidden="true">🏠</span>Lona</button>
+ <button class="tab" role="tab" data-k="lona" style="--tc:#c42a78;--tcD:#8f1c57"><span aria-hidden="true">🍒</span>Lona</button>
+ <button class="tab" role="tab" data-k="rules" style="--tc:#c47a00;--tcD:#8a5600"><span aria-hidden="true">🎯</span>獎勵條件</button>
 </nav>
 <div class="wrap">
  <header class="hero">
@@ -210,8 +232,12 @@ button.slot{padding:0;font:inherit;cursor:pointer}
   <div class="slots" id="slots"></div>
   <p class="logh">📒 我的蓋章紀錄</p>
   <ol class="log" id="log"></ol>
-  <div class="prize"><span class="tr" aria-hidden="true">🎉</span><p>集滿 <b id="goalN">10</b> 個章<br>我們一起慶祝！<small id="have"></small></p></div>
+  <div class="prize"><span class="tr" aria-hidden="true">🎉</span><p>集滿 <b id="goalN">5</b> 個章<br>我們一起慶祝！<span class="rwline" id="rwline"></span><small id="have"></small></p></div>
+  <div id="cheerBox"></div>
+  <button class="tolink" id="toRules">🎯 看我的獎勵條件</button>
  </section>
+
+ <div id="rules"></div>
 
  <details class="parent" id="parent">
   <summary>🔒 家長區</summary>
@@ -230,7 +256,7 @@ button.slot{padding:0;font:inherit;cursor:pointer}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-const KIDS={"ethan": {"key": "ethan", "short": "Ethan", "file": "data.json", "goal": 10, "theme": "car", "vars": "--bg:linear-gradient(#6fc2ff 0,#bfe7ff 300px,#e6f6ff 520px,#eef9e6 100%);--ink:#1b2a4a;--deep:#0f2a66;--outline:#0f2a66;--red:#d9302a;--redD:#a8221a;--blue:#1f5fd6;--blueD:#0f3d99;--yel:#ffcf2e;--grn:#23913c;--grnD:#17692a;--paper:#fffdf6;--sub:#4b5873;--rib:linear-gradient(#ffe680,#ffc928);--ribD:#d99a00;--ribInk:#1b2a4a;--track:#59626f;--tick:#7d8794;--dash:#f3c64a;--doneBg:#ecfae8;--slotB:#4b8ef0;--slotIn:#e3eefc;--slotEmpty:#d5e4fb;--onBg:#ffe4df;--onIn:#ffd2cb;--prizeBg:#fff6cf;--prizeB:#f0b400", "h1": ["#1f5fd6", "#e8392f", "#2fa84a", "#1f5fd6", "#e8392f"], "ribbon": "⭐ Ethan 侯學一 · 小一 ⭐", "start": "🚦 出發", "sides": ["🚒", "🚓"], "flipR": true, "mover": "🚗", "goalEmoji": "🎉", "emptyEmoji": "🚧", "subs": ["zh", "en", "ma", "zw"], "show": ["zh", "en", "ma", "zw"], "stamps": ["🚗", "🚒", "🚓", "🚌", "🚄", "🚚", "🚑", "🏎️", "🚜", "🚙"], "fx": ["⭐", "🎉", "✨", "🚗", "🌟", "🏁"], "cheer": "Ethan 真的太棒了！", "step": "小車又往終點前進了 🚗💨", "col": {"zh": "#d9302a", "en": "#1f5fd6", "ma": "#23913c", "sc": "#7a3ff0", "zw": "#cc5510", "ds": "#6a3fc4", "sun": "#0a7f8f", "ot": "#a87600"}}, "lona": {"key": "lona", "short": "Lona", "file": "lona.json", "goal": 10, "theme": "house", "vars": "--bg:linear-gradient(#ffd3ea 0,#f3e1ff 320px,#fff4fb 560px,#e6fbf4 100%);--ink:#3b2257;--deep:#5a2d82;--outline:#6a2c8f;--red:#c42a78;--redD:#8f1c57;--blue:#6b3df0;--blueD:#4a26b8;--yel:#ffc84a;--grn:#0d8a7f;--grnD:#08615a;--paper:#fffaff;--sub:#5e4a77;--rib:linear-gradient(#ffd6ec,#ff9fd0);--ribD:#d9579a;--ribInk:#4a1f63;--track:#ffc2e2;--tick:#e79cc6;--dash:#f6a8d2;--doneBg:#e5fbf7;--slotB:#b48aff;--slotIn:#f1e8ff;--slotEmpty:#e2d2ff;--onBg:#ffe0f0;--onIn:#ffc9e5;--prizeBg:#fff0f8;--prizeB:#f27ab8", "h1": ["#e2378b", "#7c4dff", "#14b3a5", "#ff8a3d", "#e2378b"], "ribbon": "💖 Lona · 三年級 💖", "start": "🌷 出門", "sides": ["🏠", "🧁"], "flipR": false, "mover": "👧", "goalEmoji": "🏠", "emptyEmoji": "🧱", "subs": ["xk", "zw", "ds", "sun", "ot"], "alias": {"sc": "xk", "zh": "xk", "en": "xk", "ma": "xk"}, "show": ["xk", "zw", "ds", "sun"], "stamps": ["🍒"], "fx": ["🍒", "💖", "✨", "🍒", "⭐", "🌸"], "cheer": "Lona 真的太厲害了！", "step": "又往娃娃屋走近一步了 🏠✨", "col": {"xk": "#c42a78", "zw": "#0d8a7f", "ds": "#6b3df0", "sun": "#1f78c4", "ot": "#a87600"}}};
+const KIDS={"ethan": {"key": "ethan", "short": "Ethan", "title": "我的集點卡", "tabColor": "#1f5fd6", "tabIcon": "🚗", "file": "data.json", "goal": 5, "theme": "car", "vars": "--bg:linear-gradient(#6fc2ff 0,#bfe7ff 300px,#e6f6ff 520px,#eef9e6 100%);--ink:#1b2a4a;--deep:#0f2a66;--outline:#0f2a66;--red:#d9302a;--redD:#a8221a;--blue:#1f5fd6;--blueD:#0f3d99;--yel:#ffcf2e;--grn:#23913c;--grnD:#17692a;--paper:#fffdf6;--sub:#4b5873;--rib:linear-gradient(#ffe680,#ffc928);--ribD:#d99a00;--ribInk:#1b2a4a;--track:#59626f;--tick:#7d8794;--dash:#f3c64a;--doneBg:#ecfae8;--slotB:#4b8ef0;--slotIn:#e3eefc;--slotEmpty:#d5e4fb;--onBg:#ffe4df;--onIn:#ffd2cb;--prizeBg:#fff6cf;--prizeB:#f0b400", "h1": ["#1f5fd6", "#e8392f", "#2fa84a", "#1f5fd6", "#e8392f"], "ribbon": "⭐ Ethan 侯學一 · 小一 ⭐", "start": "🚦 出發", "sides": ["🚒", "🚓"], "flipR": true, "mover": "🚗", "goalEmoji": "🎉", "emptyEmoji": "🚧", "subs": ["zh", "en", "ma", "zw"], "show": ["zh", "en", "ma", "zw"], "stamps": ["🚗", "🚒", "🚓", "🚌", "🚄", "🚚", "🚑", "🏎️", "🚜", "🚙"], "fx": ["⭐", "🎉", "✨", "🚗", "🌟", "🏁"], "cheer": "Ethan 真的太棒了！", "step": "小車又往終點前進了 🚗💨", "col": {"zh": "#d9302a", "en": "#1f5fd6", "ma": "#23913c", "sc": "#7a3ff0", "zw": "#cc5510", "ds": "#6a3fc4", "sun": "#0a7f8f", "ot": "#a87600"}}, "lona": {"key": "lona", "short": "Lona", "title": "我的集點卡", "tabColor": "#c42a78", "tabIcon": "🍒", "file": "lona.json", "goal": 5, "theme": "house", "vars": "--bg:linear-gradient(#ffd3ea 0,#f3e1ff 320px,#fff4fb 560px,#e6fbf4 100%);--ink:#3b2257;--deep:#5a2d82;--outline:#6a2c8f;--red:#c42a78;--redD:#8f1c57;--blue:#6b3df0;--blueD:#4a26b8;--yel:#ffc84a;--grn:#0d8a7f;--grnD:#08615a;--paper:#fffaff;--sub:#5e4a77;--rib:linear-gradient(#ffd6ec,#ff9fd0);--ribD:#d9579a;--ribInk:#4a1f63;--track:#ffc2e2;--tick:#e79cc6;--dash:#f6a8d2;--doneBg:#e5fbf7;--slotB:#b48aff;--slotIn:#f1e8ff;--slotEmpty:#e2d2ff;--onBg:#ffe0f0;--onIn:#ffc9e5;--prizeBg:#fff0f8;--prizeB:#f27ab8", "h1": ["#e2378b", "#7c4dff", "#14b3a5", "#ff8a3d", "#e2378b"], "ribbon": "💖 Lona · 三年級 💖", "start": "🌷 出門", "sides": ["🍒", "🏠"], "flipR": false, "mover": "👧", "goalEmoji": "🏠", "emptyEmoji": "🧱", "subs": ["xk", "zw", "ds", "sun", "ot"], "alias": {"sc": "xk", "zh": "xk", "en": "xk", "ma": "xk"}, "show": ["xk", "zw", "ds", "sun"], "stamps": ["🍒"], "fx": ["🍒", "💖", "✨", "🍒", "⭐", "🌸"], "cheer": "Lona 真的太厲害了！", "step": "又往娃娃屋走近一步了 🏠✨", "col": {"xk": "#c42a78", "zw": "#0d8a7f", "ds": "#6b3df0", "sun": "#1f78c4", "ot": "#a87600"}}, "rules": {"key": "rules", "mode": "rules", "short": "獎勵條件", "title": "獎勵條件", "file": "", "goal": 5, "theme": "rules", "vars": "--bg:linear-gradient(#ffd977 0,#ffe9b0 260px,#fff6dc 520px,#eef7ff 100%);--ink:#2d2340;--deep:#6b4300;--outline:#7a4a00;--red:#c42a78;--redD:#8f1c57;--blue:#1f5fd6;--blueD:#0f3d99;--yel:#ffcf2e;--grn:#23913c;--grnD:#17692a;--paper:#fffdf6;--sub:#5d5470;--rib:linear-gradient(#ffffff,#fff1c9);--ribD:#e0a800;--ribInk:#4a3200;--track:#ccc;--tick:#aaa;--dash:#f3c64a;--doneBg:#ecfae8;--slotB:#4b8ef0;--slotIn:#e3eefc;--slotEmpty:#d5e4fb;--onBg:#ffe4df;--onIn:#ffd2cb;--prizeBg:#fff6cf;--prizeB:#f0b400", "h1": ["#1f5fd6", "#c42a78", "#23913c", "#d4500f"], "ribbon": "🤝 Ethan & Lona 的約定 🤝", "start": "", "sides": ["🚗", "🍒"], "flipR": true, "mover": "", "goalEmoji": "", "emptyEmoji": "", "subs": [], "show": [], "stamps": ["⭐"], "fx": ["⭐", "🎉", "✨", "🚗", "🍒", "🌟"], "col": {}}};
 </script>
 <script>
 {
@@ -243,7 +269,8 @@ const today=fmt(new Date());
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const isDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(s);
 const clone=o=>JSON.parse(JSON.stringify(o));
-const GOAL=10;
+const GOAL=5;
+const uid=()=>Math.random().toString(36).slice(2,10);
 let K=null;
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -251,8 +278,12 @@ const lsDel=k=>{try{localStorage.removeItem(k)}catch(e){}};
 const KEY=n=>K.key+n;
 const stampDate=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s&&s.d||'');return m?{m:+m[2],d:+m[3],w:WK[new Date(+m[1],+m[2]-1,+m[3]).getDay()]}:null};
 const normStamp=s=>{if(typeof s==='string'){const m=/^(\d{4}-\d{2}-\d{2})/.exec(s);return{d:m?m[1]:'',r:s.endsWith('+')?'補蓋':''}}if(s&&typeof s==='object')return{d:isDate(String(s.d))?String(s.d):'',r:String(s.r||'').slice(0,60)};return null};
-function normData(d){const o={stamps:[],gifts:0,t:0};if(!d||typeof d!=='object')return o;
- if(Array.isArray(d.stamps))o.stamps=d.stamps.map(normStamp).filter(Boolean).slice(0,GOAL);o.gifts=Math.max(0,+d.gifts||0);o.t=+d.t||0;return o}
+function normData(d){const o={stamps:[],gifts:0,t:0,cheer:'',reward:'',rules:[],history:[]};if(!d||typeof d!=='object')return o;
+ if(Array.isArray(d.stamps))o.stamps=d.stamps.map(normStamp).filter(Boolean).slice(0,50);o.gifts=Math.max(0,+d.gifts||0);o.t=+d.t||0;
+ o.cheer=String(d.cheer||'').slice(0,80);o.reward=String(d.reward||'').slice(0,60);
+ if(Array.isArray(d.rules))o.rules=d.rules.filter(x=>x&&typeof x.text==='string'&&x.text.trim()).map(x=>({id:String(x.id||uid()).slice(0,20),text:x.text.slice(0,60)})).slice(0,30);
+ if(Array.isArray(d.history))o.history=d.history.filter(h=>h&&typeof h==='object').map(h=>({end:isDate(String(h.end))?String(h.end):'',n:+h.n||0,cheer:String(h.cheer||'').slice(0,80)})).slice(-20);
+ return o}
 
 /* ---------- GitHub (one key per device, shared by both tabs) ---------- */
 const guess=(()=>{const m=/^([^.]+)\.github\.io$/i.exec(location.hostname);const seg=location.pathname.split('/').filter(Boolean)[0]||'';return{owner:m?m[1]:'',repo:m?(seg&&!seg.includes('.')?seg:m[1]+'.github.io'):''}})();
@@ -271,8 +302,9 @@ const canEdit=()=>!!(CFG.token&&CFG.owner&&CFG.repo);
 function ghStatus(){$('#ghs').innerHTML=canEdit()?`✅ 這台裝置可以蓋章（存到 GitHub：${esc(CFG.owner)}/${esc(CFG.repo)}）。蓋章後約 1 分鐘，所有手機、平板都會更新。`:`⚠️ 這台裝置還不能蓋章。請按下面的「⚙️ GitHub 設定」貼上金鑰（只要設定一次）。`}
 
 /* ---------- data file in the repo ---------- */
-let DATA=normData(null),busy=false;
+let DATA=normData(null),busy=false;const RD={};
 async function load(){
+ if(K.mode==='rules')return loadRules();
  const k=K;
  try{const r=await fetch(k.file+'?t='+Date.now(),{cache:'no-store'});const j=r.ok?await r.json():null;if(K!==k)return;
   let remote=r.ok?normData(j):(r.status===404?normData(null):null);if(!remote)return;
@@ -280,14 +312,14 @@ async function load(){
   if(remote.t!==DATA.t||!lsGet(KEY('Cache'))){DATA=remote;lsSet(KEY('Cache'),DATA);if(!sheet.classList.contains('open'))render()}
  }catch(e){}
 }
-async function commit(mut,msg){
- if(!canEdit()){toast('這台裝置還不能蓋章，請爸媽到家長區做「GitHub 設定」',5000);return false}
- const k=K;toast('儲存中…',30000);busy=true;
+async function commit(mut,msg,kid){
+ if(!canEdit()){toast('這台裝置還不能存檔，請爸媽到家長區做「GitHub 設定」',5000);return false}
+ const k=kid||K;toast('儲存中…',30000);busy=true;
  try{
   const f=await ghGet(k.file);const raw=f?JSON.parse(unb64(f.content)):{};
-  const next=normData(raw);mut(next);next.t=Date.now();next.stamps=next.stamps.slice(0,GOAL);
+  const next=normData(raw);mut(next);next.t=Date.now();
   await ghPut(k.file,b64text(JSON.stringify(next,null,1)),`${k.short}：${msg}（${today}）`,f&&f.sha);
-  DATA=next;lsSet(KEY('Cache'),DATA);lsSet(KEY('Pending'),{t:next.t,data:next});render();
+  lsSet(k.key+'Cache',next);lsSet(k.key+'Pending',{t:next.t,data:next});RD[k.key]=next;if(K===k){DATA=next;render()}else if(K.mode==='rules')renderRules();
   toast(msg+' ✓ 約 1 分鐘後其他裝置會更新',4500);busy=false;return true;
  }catch(e){busy=false;const s=e&&e.status;
   toast(s===401?'金鑰不對或過期了，請爸媽到「GitHub 設定」重新貼上':s===403||s===404?'金鑰不能寫入：請到 GitHub 編輯金鑰，把 Contents 改成 Read and write，並勾選這個 repo':s===409||s===422?'剛好同時有人在蓋章，請再按一次':'儲存失敗，請檢查網路後再試一次',6000);return false}
@@ -324,6 +356,12 @@ function render(){
   return `<div class="slot${k===n&&!full?' next':''}"><span class="n">${k+1}</span><span class="st">★</span></div>`}).join('');
  $('#log').innerHTML=DATA.stamps.map((s,k)=>{const sd=stampDate(s);return `<li><span class="ln">${k+1}</span><span class="ld">${sd?`${sd.m}/${sd.d}（${sd.w}）`:'—'}</span><span class="lr">${esc(s.r||'（沒有寫原因）')}</span></li>`}).join('');
  $('#have').textContent=(full?'集滿了！可以跟爸爸媽媽一起慶祝囉！':`已經有 ${n} 個章，還差 ${GOAL-n} 個`)+(DATA.gifts?`（已經一起慶祝過 ${DATA.gifts} 次）`:'');
+ $('#rwline').textContent=DATA.reward?`🎁 我們一起：${DATA.reward}`:'';
+ const cb=$('#cheerBox');
+ if(DATA.cheer)cb.innerHTML=`<div class="cheer"><small>💬 ${full?'我集滿了！我給自己的鼓勵':'集滿時我想對自己說'}</small><q>${esc(DATA.cheer)}</q><button class="btn o" id="ecw">✏️ 改一改</button></div>`;
+ else if(full)cb.innerHTML=`<div class="cheer ask"><small>🎉 你做到了！</small><q>寫一句話鼓勵自己吧</q><button class="btn y" id="ecw">✏️ 寫給自己的鼓勵</button></div>`;
+ else cb.innerHTML=`<div class="cheer"><small>💬 先想想看</small><q>集滿 ${GOAL} 個章時，你想對自己說什麼？</q><button class="btn o" id="ecw">✏️ 先寫下來</button></div>`;
+ $('#ecw').onclick=openCheer;
  ghStatus();
 }
 
@@ -355,7 +393,8 @@ function openStamp(){
   if(!ok){$('#sok').disabled=false;return}
   const last=DATA.stamps.length>=GOAL;
   mb.innerHTML=`<div class="done"><div class="big">${last?'🎉':'⭐'}</div><h4>${last?`集滿 ${GOAL} 個章了！`:'蓋好了！'}</h4><p>${dt.getMonth()+1}/${dt.getDate()}・${esc(r)}</p><button class="btn y" id="back">${last?'跟爸爸媽媽一起慶祝 🎉':'我真棒！'}</button></div>`;
-  tone(1);burst();$('#back').onclick=()=>{close();const el=document.querySelector(`.slot[data-k="${DATA.stamps.length-1}"]`);if(el){el.classList.add('pop');el.scrollIntoView({behavior:'smooth',block:'center'})}};
+  tone(1);burst();if(last&&!DATA.cheer){$('#back').textContent='✏️ 寫一句話鼓勵自己';$('#back').onclick=openCheer;return}
+  $('#back').onclick=()=>{close();const el=document.querySelector(`.slot[data-k="${DATA.stamps.length-1}"]`);if(el){el.classList.add('pop');el.scrollIntoView({behavior:'smooth',block:'center'})}};
  };
 }
 $('#go').onclick=openStamp;
@@ -367,12 +406,55 @@ $('#slots').addEventListener('click',e=>{const b=e.target.closest('.slot.on');if
  if(parent)twice($('#sdel'),async()=>{const key=JSON.stringify(s);if(await commit(n=>{const i=n.stamps.findIndex(x=>JSON.stringify(normStamp(x))===key);if(i>=0)n.stamps.splice(i,1)},'刪掉一個章'))close()});
 });
 
+/* ---------- encouragement the child writes to themself ---------- */
+function openCheer(){
+ if(K.mode==='rules')return;
+ open('💬 給自己的鼓勵','var(--red)');
+ const full=DATA.stamps.length>=GOAL;
+ mb.innerHTML=`<div class="big" style="text-align:center">${full?'🎉':'🌟'}</div>
+ <p class="hint">${full?`你集滿 ${GOAL} 個章了！想對自己說什麼？`:`集滿 ${GOAL} 個章的那天，你想對自己說什麼？`}</p>
+ <div class="sf"><textarea id="cw" rows="3" maxlength="80" placeholder="例如：我每天都在進步，我真的很棒！">${esc(DATA.cheer)}</textarea></div>
+ <div class="row"><button class="btn g" id="cok">存起來 ✓</button></div><p class="msg" id="msg"></p>`;
+ $('#cok').onclick=async()=>{const v=$('#cw').value.trim();if(v.length<2){$('#msg').textContent='寫一句話給自己吧 ✏️';tone(0);return}
+  $('#cok').disabled=true;if(await commit(n=>{n.cheer=v},'寫下鼓勵')){tone(1);burst();close()}else $('#cok').disabled=false};
+}
+
+/* ---------- reward-conditions tab: both children ---------- */
+const KID_KEYS=['ethan','lona'];
+async function loadRules(){
+ await Promise.all(KID_KEYS.map(async kk=>{const k=KIDS[kk];
+  try{const r=await fetch(k.file+'?t='+Date.now(),{cache:'no-store'});let d=r.ok?normData(await r.json()):(r.status===404?normData(null):null);if(!d)return;
+   const pend=lsGet(kk+'Pending');if(pend&&pend.t>d.t&&Date.now()-pend.t<600000)d=normData(pend.data);
+   RD[kk]=d;lsSet(kk+'Cache',d)}catch(e){}}));
+ if(K.mode==='rules'&&!sheet.classList.contains('open'))renderRules();
+}
+function renderRules(){
+ $('#rules').innerHTML=KID_KEYS.map(kk=>{const k=KIDS[kk],d=RD[kk]||normData(lsGet(kk+'Cache'));const c=k.col[k.subs[0]]||'#555';
+  return `<section class="panel" style="--c:${k.tabColor}"><h2>${k.tabIcon} ${k.short} 的獎勵條件</h2>
+  ${d.rules.length?`<ol class="rl">${d.rules.map(r=>`<li><span class="ri">${k.tabIcon==='🍒'?'🍒':'⭐'}</span><span class="rt">${esc(r.text)}</span><button class="rdel" data-kid="${kk}" data-id="${esc(r.id)}" aria-label="刪掉這個條件">✕</button></li>`).join('')}</ol>`:'<p class="rempty">還沒有條件，一起想想看吧！</p>'}
+  <div class="radd"><input id="ri-${kk}" maxlength="60" placeholder="新增條件，例如：自己收好玩具" aria-label="${k.short} 的新條件"><button class="btn" data-add="${kk}">＋ 新增</button></div>
+  <label class="rwl" for="rw-${kk}">🎉 集滿 ${GOAL} 個章，我們一起：</label>
+  <div class="radd"><input id="rw-${kk}" maxlength="60" value="${esc(d.reward)}" placeholder="例如：去公園野餐、一起烤餅乾"><button class="btn" data-rw="${kk}">儲存</button></div>
+  </section>`}).join('')+`<p class="small" style="text-align:center;margin-top:16px">姐弟兩人的條件都可以在這裡新增。刪除要按兩次 ✕ 確認。</p>`;
+ ghStatus();
+}
+$('#rules').addEventListener('click',async e=>{
+ const add=e.target.closest('[data-add]'),rw=e.target.closest('[data-rw]'),del=e.target.closest('.rdel');
+ if(add){const kk=add.dataset.add,inp=$('#ri-'+kk),v=inp.value.trim();if(v.length<2){inp.focus();toast('先寫下條件喔');return}
+  add.disabled=true;if(await commit(n=>{n.rules.push({id:uid(),text:v})},'新增獎勵條件',KIDS[kk]))tone(1);else add.disabled=false}
+ if(rw){const kk=rw.dataset.rw,v=$('#rw-'+kk).value.trim();rw.disabled=true;if(await commit(n=>{n.reward=v},'更新慶祝方式',KIDS[kk]))tone(1);else rw.disabled=false}
+ if(del){if(del.dataset.armed!=='1'){del.dataset.armed='1';del.textContent='確定刪？';setTimeout(()=>{if(del.isConnected){del.dataset.armed='';del.textContent='✕'}},3000);return}
+  const kk=del.dataset.kid,id=del.dataset.id;await commit(n=>{n.rules=n.rules.filter(r=>r.id!==id)},'刪掉獎勵條件',KIDS[kk])}
+});
+$('#rules').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;const t=e.target;if(t.id&&t.id.startsWith('ri-'))$(`[data-add="${t.id.slice(3)}"]`).click();if(t.id&&t.id.startsWith('rw-'))$(`[data-rw="${t.id.slice(3)}"]`).click()});
+$('#toRules').onclick=()=>{applyKid('rules');scrollTo({top:0,behavior:'smooth'})};
+
 /* ---------- parent ---------- */
 let qa=0;const newQ=()=>{const a=6+Math.floor(Math.random()*4),b=6+Math.floor(Math.random()*4);qa=a*b;$('#qq').textContent=`${a} × ${b} = ?`};newQ();
 $('#qb').onclick=()=>{if(+$('#qa').value===qa){$('#gate').hidden=true;$('#pc').hidden=false}else{$('#qa').value='';newQ()}};
 $('#qa').addEventListener('keydown',e=>{if(e.key==='Enter')$('#qb').click()});
 $('#parent').addEventListener('toggle',()=>{if(!$('#parent').open){$('#gate').hidden=false;$('#pc').hidden=true;$('#qa').value='';newQ()}});
-twice($('#nc'),()=>commit(n=>{if(n.stamps.length>=GOAL)n.gifts=(n.gifts||0)+1;n.stamps=[]},'開新卡'));
+twice($('#nc'),()=>commit(n=>{if(n.stamps.length){n.history.push({end:today,n:n.stamps.length,cheer:n.cheer});n.history=n.history.slice(-20)}if(n.stamps.length>=GOAL)n.gifts=(n.gifts||0)+1;n.stamps=[];n.cheer=''},'開新卡'));
 function setStat(t,err){const e=$('#es');if(e){e.textContent=t;e.className='estat'+(err?' err':'')}}
 /* ---------- GitHub settings ---------- */
 $('#set').onclick=()=>{open('⚙️ GitHub 設定','#6b6480');
@@ -404,16 +486,16 @@ $('#set').onclick=()=>{open('⚙️ GitHub 設定','#6b6480');
 /* ---------- tabs ---------- */
 function applyKid(k){
  if(!KIDS[k])k='ethan';K=KIDS[k];
- $('#tv').textContent=':root{'+K.vars+'}';document.body.className='t-'+K.theme;document.title=K.short+' 的集點卡';
- $('#h1').innerHTML=[...'我的集點卡'].map((ch,i)=>`<span style="--c:${K.h1[i]}">${ch}</span>`).join('');
+ $('#tv').textContent=':root{'+K.vars+'}';document.body.className='t-'+K.theme+(K.mode==='rules'?' m-rules':'');document.title=K.mode==='rules'?'獎勵條件':K.short+' 的集點卡';
+ $('#h1').innerHTML=[...K.title].map((ch,i)=>`<span style="--c:${K.h1[i%K.h1.length]}">${ch}</span>`).join('');$('#h1').setAttribute('aria-label',K.title);
  $('#rib').textContent=K.ribbon;$('#start').textContent=K.start;
  $('#sides').innerHTML=`<span class="side l" aria-hidden="true">${K.sides[0]}</span><span class="side r" aria-hidden="true"${K.flipR?' style="transform:scaleX(-1)"':''}>${K.sides[1]}</span>`;
  drawCity();$('#mover').textContent=K.mover;$('#goal').textContent=K.goalEmoji;
- DATA=normData(lsGet(KEY('Cache')));
+ if(K.mode!=='rules')DATA=normData(lsGet(KEY('Cache')));
  document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.k===k)));
  $('#parent').open=false;lsSet('kidsTab',k);
  if(location.hash!=='#'+k)try{history.replaceState(null,'','#'+k)}catch(e){}
- render();load();
+ if(K.mode==='rules')renderRules();else render();load();
 }
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{if(busy){toast('儲存中，請稍等一下');return}if(K&&K.key===t.dataset.k)return;applyKid(t.dataset.k);scrollTo({top:0,behavior:'smooth'})});
 addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(KIDS[k]&&K.key!==k&&!busy)applyKid(k)});
